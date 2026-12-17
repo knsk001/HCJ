@@ -1,0 +1,10 @@
+body {
+  background-color: #FFF7ED;
+  color: #333333;
+  font-family: sans-serif;
+  padding: 16px;
+}
+label { display: block; margin: 12px 0; }
+input { display: block; font-size: 16px; max-width: 100%; }
+button { background-color: #C2410C; color: #FFFFFF; padding: 10px; border: 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }

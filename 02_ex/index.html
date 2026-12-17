@@ -1,1 +1,19 @@
-1
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ネットワーク確認</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>ネットワーク確認</h1>
+  <p>学習用のIPv4アドレスを入力しよう。</p>
+  <label>IPアドレス<input id="ip" value="192.168.1.25"></label>
+  <label>サブネットマスク<input id="mask" value="255.255.255.0"></label>
+  <label>ルーター<input id="router" value="192.168.1.1"></label>
+  <button onclick="check()">確認する</button>
+  <pre id="result" aria-live="polite"></pre>
+  <script src="script.js"></script>
+</body>
+</html>
