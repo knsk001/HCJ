@@ -13,5 +13,10 @@
     "folder": "03_ex",
     "title": "SNSと情報モラル",
     "hint": "HTML：labelの行を追加。CSS：16進数の色を変更。JS：messageを変更。"
+  },
+  {
+    "folder": "04_ex",
+    "title": "多要素認証",
+    "hint": "HTML：練習用の説明を変更。CSS：16進数の色を変更。JS：password、authCode、判定メッセージを変更。"
   }
 ]
