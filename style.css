@@ -34,3 +34,8 @@ pre { white-space: pre; max-width: 100%; overflow-x: auto; border: 1px solid #CB
 
 .zip-button { display: block; text-align: center; font-weight: bold; min-height: 48px; }
 .zip-help { font-size: 14px; }
+
+.lesson-tabs { display:flex; gap:8px; overflow-x:auto; padding:8px 3px 3px; }
+.lesson-tabs button { flex:0 0 auto; background:#C2410C; color:#FFFFFF; border:1px solid #C2410C; font-weight:bold; }
+.lesson-tabs button[aria-pressed="true"] { background:#FFFFFF; color:#C2410C; }
+[data-lesson-panel][hidden] { display:none; }

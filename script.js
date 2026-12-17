@@ -47,3 +47,10 @@ copy.addEventListener('click', async () => {
     report('自動コピーできませんでした。選択したコードを手動でコピーしてください。', 'error');
   }
 });
+
+const lessonTabs = document.querySelectorAll("[data-lesson]");
+const lessonPanels = document.querySelectorAll("[data-lesson-panel]");
+lessonTabs.forEach(tab => tab.addEventListener("click", () => {
+  lessonTabs.forEach(t => t.setAttribute("aria-pressed", String(t === tab)));
+  lessonPanels.forEach(p => { p.hidden = p.dataset.lessonPanel !== tab.dataset.lesson; });
+}));

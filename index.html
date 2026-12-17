@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>情報Ⅰ Webアプリ教材</title>
-<link rel="stylesheet" href="style.css?v=5">
-<script src="script.js?v=5" defer></script>
+<link rel="stylesheet" href="style.css?v=6">
+<script src="script.js?v=6" defer></script>
 </head>
 <body>
-<header><h1>情報Ⅰ Webアプリ教材</h1><p>HCJ | HTML・CSS・JavaScript</p></header>
+<header><h1>情報Ⅰ Webアプリ教材</h1><p>HCJ | HTML・CSS・JavaScript</p><nav class="lesson-tabs" aria-label="授業回の選択"><button type="button" data-lesson="1" aria-pressed="true">第1回</button><button type="button" data-lesson="2" aria-pressed="false">第2回</button><button type="button" data-lesson="3" aria-pressed="false">第3回</button><button type="button" data-lesson="4" aria-pressed="false">第4回</button><button type="button" data-lesson="5" aria-pressed="false">第5回</button></nav></header>
 <main>
+<div data-lesson-panel="1">
 <h2>情報社会の問題解決</h2>
 <section>
 <h3>第1回　情報モラルと自己紹介</h3>
@@ -42,9 +43,15 @@
 <p class="notice">公開ページには本名、顔写真、住所、連絡先、学校や個人を特定できる情報を掲載しないこと。架空のプロフィールでも構いません。</p>
 <h4>提出</h4><p>制作画面で提出用ZIPを作成し、先生指定の方法で提出する。</p>
 </section>
-<h2>コミュニケーションと情報デザイン</h2><p>教材追加予定</p>
+</div>
+<div data-lesson-panel="2" hidden><section><h3>第2回</h3><p>教材準備中です。</p></section></div>
+<div data-lesson-panel="3" hidden><section><h3>第3回</h3><p>教材準備中です。</p></section></div>
+<div data-lesson-panel="4" hidden><section><h3>第4回</h3><p>教材準備中です。</p></section></div>
+<div data-lesson-panel="5" hidden><section><h3>第5回</h3><p>教材準備中です。</p></section></div>
+<div hidden id="curriculum-plan"><h2>コミュニケーションと情報デザイン</h2><p>教材追加予定</p>
 <h2>コンピュータとプログラミング</h2><p>教材追加予定</p>
 <h2>情報通信ネットワークとデータの活用</h2><p>教材追加予定</p>
+</div>
 </main>
 </body>
 </html>
