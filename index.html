@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>情報Ⅰ Webアプリ教材</title>
 <link rel="stylesheet" href="style.css?v=6">
-<script src="script.js?v=6" defer></script>
+<script src="script.js?v=7" defer></script>
 </head>
 <body>
 <header><h1>情報Ⅰ Webアプリ教材</h1><p>HCJ | HTML・CSS・JavaScript</p><nav class="lesson-tabs" aria-label="授業回の選択"><button type="button" data-lesson="1" aria-pressed="true">第1回</button><button type="button" data-lesson="2" aria-pressed="false">第2回</button><button type="button" data-lesson="3" aria-pressed="false">第3回</button><button type="button" data-lesson="4" aria-pressed="false">第4回</button><button type="button" data-lesson="5" aria-pressed="false">第5回</button></nav></header>
@@ -44,7 +44,41 @@
 <h4>提出</h4><p>制作画面で提出用ZIPを作成し、先生指定の方法で提出する。</p>
 </section>
 </div>
-<div data-lesson-panel="2" hidden><section><h3>第2回</h3><p>教材準備中です。</p></section></div>
+<div data-lesson-panel="2" hidden>
+<h2>情報通信ネットワークとデータの活用</h2>
+<section>
+<h3>第2回　IPアドレスとサブネットマスク</h3>
+<p>iPadの設定 → Wi-Fi → 接続先のⓘでIPアドレス・サブネットマスク・ルーターを確認しよう。設定は変更しないこと。</p>
+<a class="button" href="02_ex/">見本を開く</a>
+<p><a class="button" href="editor.html?lesson=02_ex">制作を始める（ログイン不要）</a></p><h4>基本コードを取得する</h4>
+<a class="button zip-button" href="02_ex.zip" download="02_ex.zip">教材一括ダウンロード（ZIP）</a>
+<p class="zip-help">HTML・CSS・JavaScriptの3ファイル入り。iPadでは「ファイル」アプリでZIPをタップして解凍してください。外部エディタで編集する場合に利用できます。</p>
+<p>ファイルを選ぶとコードを表示できます。</p>
+<div class="controls" aria-label="コードの選択">
+<button type="button" data-file="index.html" aria-pressed="false">HTML</button>
+<button type="button" data-file="style.css" aria-pressed="false">CSS</button>
+<button type="button" data-file="script.js" aria-pressed="false">JavaScript</button>
+</div>
+<div id="codePanel-2" hidden>
+<div class="code-heading"><h4 id="fileName-2"></h4><span id="lineCount-2"></span></div>
+<pre tabindex="0"><code id="codeArea-2"></code></pre>
+<button type="button" id="copyButton-2" class="button" disabled>コードをコピー</button>
+</div>
+<p id="status-2" role="status" aria-live="polite"></p>
+<details><summary>ファイルをダウンロード</summary>
+<a href="02_ex/index.html" download="index.html">HTML</a>
+<a href="02_ex/style.css" download="style.css">CSS</a>
+<a href="02_ex/script.js" download="script.js">JS</a>
+</details>
+<h4>基本課題</h4>
+<ol><li>HTML：タイトルを変更し、DNSサーバの入力欄を追加する。</li><li>CSS：背景色や文字色を16進数で変更する。</li><li>JavaScript：判定結果のメッセージを変更する。</li></ol>
+<h4>発展課題</h4>
+<p>同一ネットワークかどうかによって判定結果の文字色を変える。</p>
+<p class="notice">実際の学校のネットワーク設定は提出物やコードに記録せず、学習用の架空の値に戻して提出すること。</p>
+<h4>提出</h4><p>制作画面で提出用ZIPを作成し、先生指定の方法で提出する。</p>
+</section>
+</div>
+
 <div data-lesson-panel="3" hidden><section><h3>第3回</h3><p>教材準備中です。</p></section></div>
 <div data-lesson-panel="4" hidden><section><h3>第4回</h3><p>教材準備中です。</p></section></div>
 <div data-lesson-panel="5" hidden><section><h3>第5回</h3><p>教材準備中です。</p></section></div>

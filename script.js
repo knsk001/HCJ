@@ -1,9 +1,12 @@
-const panel = document.getElementById('codePanel');
-const area = document.getElementById('codeArea');
-const status = document.getElementById('status');
-const copy = document.getElementById('copyButton');
-const buttons = document.querySelectorAll('[data-file]');
-const lineCount = document.getElementById('lineCount');
+for (const [number, folder] of [[1,'01_ex'],[2,'02_ex']]) {
+const lessonPanel = document.querySelector('[data-lesson-panel="'+number+'"]');
+const get = id => document.getElementById(id + (number===2?'-2':''));
+const panel = get('codePanel');
+const area = get('codeArea');
+const status = get('status');
+const copy = get('copyButton');
+const buttons = lessonPanel.querySelectorAll('[data-file]');
+const lineCount = get('lineCount');
 let request = 0;
 function report(message, kind = '') {
   status.textContent = message;
@@ -14,13 +17,13 @@ buttons.forEach(button => button.addEventListener('click', async () => {
   buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
   const file = button.dataset.file;
   panel.hidden = false;
-  document.getElementById('fileName').textContent = file;
+  get('fileName').textContent = file;
   area.textContent = '';
   copy.disabled = true;
   lineCount.textContent = '';
   report('読み込み中…');
   try {
-    const response = await fetch('01_ex/' + file, {cache: 'no-cache'});
+    const response = await fetch(folder + '/' + file, {cache: 'no-cache'});
     if (!response.ok) throw new Error('読み込み失敗');
     const source = await response.text();
     if (current !== request) return;
@@ -48,6 +51,8 @@ copy.addEventListener('click', async () => {
   }
 });
 
+
+}
 const lessonTabs = document.querySelectorAll("[data-lesson]");
 const lessonPanels = document.querySelectorAll("[data-lesson-panel]");
 lessonTabs.forEach(tab => tab.addEventListener("click", () => {
