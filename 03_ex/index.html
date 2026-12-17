@@ -1,1 +1,19 @@
-a
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNS投稿チェック</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<h1>SNS投稿チェック</h1>
+<p>投稿する前に確認しよう！</p>
+<label><input type="checkbox"> 個人情報を公開していない</label>
+<label><input type="checkbox"> 他人の写真を無断で使っていない</label>
+<label><input type="checkbox"> 他人を傷つける表現がない</label>
+<button onclick="check()">確認結果を表示</button>
+<p id="result" role="status"></p>
+</body>
+</html>
