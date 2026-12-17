@@ -1,6 +1,6 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: #F1F5F9; color: #172B4D; font-family: sans-serif; line-height: 1.7; }
-header { background: #17365D; color: #FFFFFF; padding: 24px; }
+header { background: #F97316; color: #FFFFFF; padding: 24px; }
 header h1 { margin: 0; font-size: 26px; }
 header p { margin: 4px 0; }
 main { max-width: 850px; margin: auto; padding: 20px; }
