@@ -3,7 +3,12 @@ const area = document.getElementById('codeArea');
 const status = document.getElementById('status');
 const copy = document.getElementById('copyButton');
 const buttons = document.querySelectorAll('[data-file]');
+const lineCount = document.getElementById('lineCount');
 let request = 0;
+function report(message, kind = '') {
+  status.textContent = message;
+  status.dataset.kind = kind;
+}
 buttons.forEach(button => button.addEventListener('click', async () => {
   const current = ++request;
   buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
@@ -12,7 +17,8 @@ buttons.forEach(button => button.addEventListener('click', async () => {
   document.getElementById('fileName').textContent = file;
   area.textContent = '';
   copy.disabled = true;
-  status.textContent = '読み込み中…';
+  lineCount.textContent = '';
+  report('読み込み中…');
   try {
     const response = await fetch('01_ex/' + file, {cache: 'no-cache'});
     if (!response.ok) throw new Error('読み込み失敗');
@@ -20,21 +26,24 @@ buttons.forEach(button => button.addEventListener('click', async () => {
     if (current !== request) return;
     area.textContent = source;
     copy.disabled = false;
-    status.textContent = '';
+    lineCount.textContent = (source ? source.replace(/\r?\n$/, '').split(/\r?\n/).length : 0) + '行';
+    report('');
   } catch (error) {
-    if (current === request) status.textContent = 'コードを取得できません。公開設定とファイル名を確認してください。';
+    if (current === request) report('コードを取得できません。公開設定とファイル名を確認してください。', 'error');
   }
 }));
 copy.addEventListener('click', async () => {
+  const current = request;
   try {
     await navigator.clipboard.writeText(area.textContent);
-    status.textContent = 'コードをコピーしました。';
+    if (current === request) report('コードをコピーしました。', 'success');
   } catch (error) {
+    if (current !== request) return;
     const range = document.createRange();
     range.selectNodeContents(area);
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    status.textContent = '自動コピーできませんでした。選択したコードを手動でコピーしてください。';
+    report('自動コピーできませんでした。選択したコードを手動でコピーしてください。', 'error');
   }
 });

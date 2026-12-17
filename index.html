@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>情報Ⅰ Webアプリ教材</title>
-<link rel="stylesheet" href="style.css">
-<script src="script.js" defer></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="script.js?v=3" defer></script>
 </head>
 <body>
 <header><h1>情報Ⅰ Webアプリ教材</h1><p>HCJ | HTML・CSS・JavaScript</p></header>
@@ -23,11 +23,11 @@
 <button type="button" data-file="script.js" aria-pressed="false">JavaScript</button>
 </div>
 <div id="codePanel" hidden>
-<h4 id="fileName"></h4>
+<div class="code-heading"><h4 id="fileName"></h4><span id="lineCount"></span></div>
 <pre tabindex="0"><code id="codeArea"></code></pre>
 <button type="button" id="copyButton" class="button" disabled>コードをコピー</button>
 </div>
-<p id="status" role="status"></p>
+<p id="status" role="status" aria-live="polite"></p>
 <details><summary>ファイルをダウンロード</summary>
 <a href="01_ex/index.html" download="index.html">HTML</a>
 <a href="01_ex/style.css" download="style.css">CSS</a>
