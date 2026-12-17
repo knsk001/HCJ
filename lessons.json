@@ -1,0 +1,17 @@
+[
+  {
+    "folder": "01_ex",
+    "title": "情報モラルと自己紹介",
+    "hint": "HTML：紹介文を変更。CSS：16進数の色を変更。JS：メッセージを変更。"
+  },
+  {
+    "folder": "02_ex",
+    "title": "IPアドレスとサブネットマスク",
+    "hint": "HTML：DNS入力欄を追加。CSS：16進数の色を変更。JS：messageを変更。"
+  },
+  {
+    "folder": "03_ex",
+    "title": "SNSと情報モラル",
+    "hint": "HTML：labelの行を追加。CSS：16進数の色を変更。JS：messageを変更。"
+  }
+]

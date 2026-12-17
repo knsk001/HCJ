@@ -1,6 +1,21 @@
-for (const [number, folder] of [[1,'01_ex'],[2,'02_ex']]) {
-const lessonPanel = document.querySelector('[data-lesson-panel="'+number+'"]');
-const get = id => document.getElementById(id + (number===2?'-2':''));
+const lessonPanel = document.getElementById('lessonContent');
+const nav = document.querySelector('.lesson-tabs');
+let version = 0;
+async function openLesson(folder, button) {
+  const current = ++version;
+  nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  lessonPanel.textContent='教材を読み込み中…';
+  try {
+    const r=await fetch(folder+'/lesson.html',{cache:'no-cache'});
+    if(!r.ok) throw Error();
+    const html=await r.text();
+    if(current!==version)return;
+    lessonPanel.innerHTML=html;
+    bindCode(folder);
+  } catch(e) {if(current===version)lessonPanel.textContent='教材を読み込めませんでした。';}
+}
+function bindCode(folder) {
+const get = id => lessonPanel.querySelector('#'+id);
 const panel = get('codePanel');
 const area = get('codeArea');
 const status = get('status');
@@ -50,12 +65,12 @@ copy.addEventListener('click', async () => {
     report('自動コピーできませんでした。選択したコードを手動でコピーしてください。', 'error');
   }
 });
-
-
 }
-const lessonTabs = document.querySelectorAll("[data-lesson]");
-const lessonPanels = document.querySelectorAll("[data-lesson-panel]");
-lessonTabs.forEach(tab => tab.addEventListener("click", () => {
-  lessonTabs.forEach(t => t.setAttribute("aria-pressed", String(t === tab)));
-  lessonPanels.forEach(p => { p.hidden = p.dataset.lessonPanel !== tab.dataset.lesson; });
-}));
+(async()=>{try {
+ const r=await fetch('lessons.json',{cache:'no-cache'});if(!r.ok)throw Error();
+ const lessons=await r.json();
+ for(const [i,l] of lessons.entries()) {
+  const b=document.createElement('button');b.textContent='第'+(i+1)+'回';b.setAttribute('aria-label',b.textContent+' '+l.title);b.setAttribute('aria-pressed','false');b.onclick=()=>openLesson(l.folder,b);nav.append(b);
+ }
+ if(nav.firstElementChild)nav.firstElementChild.click();
+}catch(e){lessonPanel.textContent='教材一覧を読み込めませんでした。';}})();
