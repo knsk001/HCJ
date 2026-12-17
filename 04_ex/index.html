@@ -1,1 +1,27 @@
-a
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多要素認証体験</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<h1>多要素認証体験</h1>
+<p>学習用の模擬認証です。本物のパスワードは入力しないでください。</p>
+<h2>STEP 1　知識情報</h2>
+<label for="pw">練習用パスワード：1234</label>
+<input id="pw" type="password" autocomplete="off">
+<button id="first" onclick="checkPassword()">パスワード認証</button>
+<section id="second" hidden>
+<h2>STEP 2　所持情報（模擬）</h2>
+<p>別端末に届いたと仮定するコード：<strong id="sample"></strong></p>
+<label for="otp">認証コード</label>
+<input id="otp" inputmode="numeric" autocomplete="off" maxlength="6">
+<button id="verify" onclick="checkCode()">認証コードを確認</button>
+</section>
+<p id="result" role="status"></p>
+<button onclick="resetAuth()">最初からやり直す</button>
+</body>
+</html>
