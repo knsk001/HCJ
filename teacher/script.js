@@ -22,5 +22,35 @@ const h=d=>d['index.html'], j=d=>d['script.js'], c=d=>d['style.css'];
 const different=(a,b)=>JSON.stringify(a)!==JSON.stringify(b);
 const checks={files:d=>files.every(n=>d[n].trim().length>0),profile:(d,b)=>different([...tags(h(d),'h2'),...tags(h(d),'p')].filter(Boolean),[...tags(h(b),'h2'),...tags(h(b),'p')].filter(Boolean)),profileExtra:(d,b)=>tags(h(d),'h2').filter(Boolean).length+tags(h(d),'p').filter(Boolean).length>tags(h(b),'h2').filter(Boolean).length+tags(h(b),'p').filter(Boolean).length,title:(d,b)=>tags(h(d),'h1').some(t=>t&&!tags(h(b),'h1').includes(t)),colors:(d,b)=>[...colors(c(d)),...colors(j(d))].some(x=>![...colors(c(b)),...colors(j(b))].includes(x)),message:(d,b)=>messages(j(d)).some(x=>!messages(j(b)).includes(x)),dns:(d,b)=>inputs(h(d)).length>inputs(h(b)).length&&/DNS/i.test(clean(h(d))),checkbox1:(d,b)=>boxes(h(d))>=boxes(h(b))+1,checkbox2:(d,b)=>boxes(h(d))>=boxes(h(b))+2,password:(d,b)=>{const v=val(j(d),'password');return !!v&&v!==val(j(b),'password')&&tags(h(d),'label').some(t=>t.includes('パスワード')&&t.includes(v));},otp:(d,b)=>{const v=val(j(d),'authCode');return /^\d{6}$/.test(v||'')&&v!==val(j(b),'authCode');}};
 function staticRules(data){return (rubric?.rules||[]).filter(r=>r.type!=='files').map(r=>{let ok=false;try{ok=!!checks[r.type](data,base);}catch(e){}return {...r,ok};});}
-async function gradeBoth(data){const saved=files.every(n=>typeof data['basic/'+n]==='string')?Object.fromEntries(files.map(n=>[n,data['basic/'+n]])):null;const final=await hcjTest(active,data), prior=saved?await hcjTest(active,saved):null;const chosen=prior?.ok&&!final.ok?saved:data;const test=chosen===saved?prior:final;const rules=staticRules(chosen);const points=rules.filter(r=>r.ok).length;const audit=[...['最終','基本記録'].map((n,i)=>{const t=i?prior:final;return n+'：'+(t?t.notes.join(' / '):'なし');}),...rules.map(r=>(r.ok?'候補○ ':'要確認 ')+r.label),'評価対象：'+(chosen===saved?'基本記録':'最終コード'),'静的判定は候補。内容・独自実装は先生確認。'];const reliable=test.ok&&rules.length===4;const auto=reliable?3+points:null;return {saved,auto:auto===null?'未確定':auto+'/7',scores:reliable?[3+(rules[0]?.ok?1:0),rules.slice(1).filter(r=>r.ok).length,'']:['','',''],flag:!reliable?'要確認':chosen===saved?'基本合格・最終要確認':'動作合格・内容確認',audit:audit.join('\n')};}
+// Three basic improvements (knowledge), one verified improved operation,
+// and one distinct extension (thinking). No credit for unchanged starter code.
+function assessCandidate(data,test){
+ const rules=staticRules(data), basic=rules.filter(r=>r.axis===0), extra=rules.filter(r=>r.axis===1);
+ const changed=files.some(n=>norm(data[n])!==norm(base[n]));
+ const valid=basic.length===3&&extra.length===1;
+ const earned=changed?basic.filter(r=>r.ok).length:0;
+ const operation=changed&&earned>0&&test.ok?1:0;
+ const extension=changed&&test.ok&&extra[0]?.ok?1:0;
+ return {rules,changed,valid,earned,operation,extension,knowledge:earned+operation,total:earned+operation+extension};
+}
+async function gradeBoth(data){
+ const saved=files.every(n=>typeof data['basic/'+n]==='string')?Object.fromEntries(files.map(n=>[n,data['basic/'+n]])):null;
+ const final=await hcjTest(active,data), prior=saved?await hcjTest(active,saved):null;
+ const f=assessCandidate(data,final), p=saved?assessCandidate(saved,prior):null;
+ // Prefer a working saved version if the final version fails; otherwise retain the higher verified achievement.
+ const useSaved=!!(p?.valid&&prior.ok&&(!final.ok||p.total>f.total));
+ const chosen=useSaved?p:f, test=useSaved?prior:final;
+ const audit=[...['最終','基本記録'].map((n,i)=>{const t=i?prior:final;return n+'：'+(t?t.notes.join(' / '):'なし');}),
+ ...chosen.rules.map(r=>(r.ok?'候補○ ':'未検出・要確認 ')+r.label+'（'+(r.axis===0?'知識・技能':'思考・判断・表現')+'）'),
+ '評価対象：'+(useSaved?'基本記録':'最終コード'),
+ '基本課題の改善：'+chosen.earned+'/3（静的判定・仮評価）',
+ '改善後の正常動作：'+chosen.operation+'/1（基本課題の改善が1項目以上必要）',
+ '応用課題：'+chosen.extension+'/1（動作合格が必要）',
+ '思考・判断・表現の残り3点と主体的態度2点は先生確認。AI工夫仮評価は残り3点のうち1点の参考。',
+ !chosen.changed?'配布コードと同一：自動得点なし。':'独自実装・静的判定・コメントとの整合性は先生確認。'];
+ const noChange=!f.changed&&!p?.changed;
+ const reliable=chosen.valid&&(test.ok||noChange);
+ return {saved,auto:reliable?chosen.total+'/5':'未確定',scores:reliable?[chosen.knowledge,chosen.extension,'']:['','',''],flag:!reliable?'要確認':noChange?'変更なし・記述確認':useSaved?'基本記録で評価・最終確認':'動作合格・内容確認',audit:audit.join('\n')};
+}
+
 (async()=>{try{const r=await fetch('../lessons.json',{cache:'no-cache'});if(!r.ok)throw Error('教材一覧取得失敗');for(const l of await r.json()){const o=el('option',l.title);o.value=l.folder;$('lesson').append(o);}await loadBase();}catch(e){status(e.message);}})();
