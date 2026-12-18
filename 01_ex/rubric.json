@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "type": "files",
+      "label": "基本3ファイルが空でない",
+      "points": 1,
+      "axis": 0
+    },
+    {
+      "type": "profile",
+      "label": "自己紹介の本文変更",
+      "points": 1,
+      "axis": 0
+    },
+    {
+      "type": "colors",
+      "label": "16進数の色変更",
+      "points": 1,
+      "axis": 0
+    },
+    {
+      "type": "message",
+      "label": "表示メッセージ変更",
+      "points": 1,
+      "axis": 0
+    },
+    {
+      "type": "profileExtra",
+      "label": "紹介項目の追加",
+      "points": 1,
+      "axis": 1
+    }
+  ]
+}
