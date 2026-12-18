@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "type": "files",
+      "label": "基本3ファイルが空でない",
+      "points": 1,
+      "axis": 0
+    },
+    {
+      "type": "password",
+      "label": "説明と練習用パスワード変更",
+      "points": 1,
+      "axis": 0
+    },
+    {
+      "type": "colors",
+      "label": "16進数の色変更",
+      "points": 1,
+      "axis": 0
+    },
+    {
+      "type": "message",
+      "label": "認証メッセージ変更",
+      "points": 1,
+      "axis": 0
+    },
+    {
+      "type": "otp",
+      "label": "6桁の認証コード変更",
+      "points": 1,
+      "axis": 1
+    }
+  ]
+}
