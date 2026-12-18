@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "type": "files",
+      "label": "基本3ファイルが空でない",
+      "points": 1,
+      "axis": 0
+    },
+    {
+      "type": "checkbox1",
+      "label": "チェック項目を1つ追加",
+      "points": 1,
+      "axis": 0
+    },
+    {
+      "type": "colors",
+      "label": "16進数の色変更",
+      "points": 1,
+      "axis": 0
+    },
+    {
+      "type": "message",
+      "label": "判定メッセージ変更",
+      "points": 1,
+      "axis": 0
+    },
+    {
+      "type": "checkbox2",
+      "label": "チェック項目を2つ追加",
+      "points": 1,
+      "axis": 1
+    }
+  ]
+}
