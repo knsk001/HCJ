@@ -21,6 +21,10 @@ const val=(s,n)=>clean(s).match(new RegExp('\\b(?:const|let|var)\\s+'+n+'\\s*=\\
 const h=d=>d['index.html'], j=d=>d['script.js'], c=d=>d['style.css'];
 const different=(a,b)=>JSON.stringify(a)!==JSON.stringify(b);
 const checks={files:d=>files.every(n=>d[n].trim().length>0),profile:(d,b)=>different([...tags(h(d),'h2'),...tags(h(d),'p')].filter(Boolean),[...tags(h(b),'h2'),...tags(h(b),'p')].filter(Boolean)),profileExtra:(d,b)=>tags(h(d),'h2').filter(Boolean).length+tags(h(d),'p').filter(Boolean).length>tags(h(b),'h2').filter(Boolean).length+tags(h(b),'p').filter(Boolean).length,title:(d,b)=>tags(h(d),'h1').some(t=>t&&!tags(h(b),'h1').includes(t)),colors:(d,b)=>[...colors(c(d)),...colors(j(d))].some(x=>![...colors(c(b)),...colors(j(b))].includes(x)),message:(d,b)=>messages(j(d)).some(x=>!messages(j(b)).includes(x)),dns:(d,b)=>inputs(h(d)).length>inputs(h(b)).length&&/DNS/i.test(clean(h(d))),checkbox1:(d,b)=>boxes(h(d))>=boxes(h(b))+1,checkbox2:(d,b)=>boxes(h(d))>=boxes(h(b))+2,password:(d,b)=>{const v=val(j(d),'password');return !!v&&v!==val(j(b),'password')&&tags(h(d),'label').some(t=>t.includes('パスワード')&&t.includes(v));},otp:(d,b)=>{const v=val(j(d),'authCode');return /^\d{6}$/.test(v||'')&&v!==val(j(b),'authCode');}};
+const selectOptions=(html,id)=>{const doc=new DOMParser().parseFromString(html,'text/html');return [...(doc.getElementById(id)?.querySelectorAll('option')||[])].map(o=>o.value);};
+checks.imageSize=(d,b)=>selectOptions(h(d),'size').includes('128')&&!selectOptions(h(b),'size').includes('128');
+checks.imageLevels=(d,b)=>selectOptions(h(d),'levels').includes('256')&&!selectOptions(h(b),'levels').includes('256');
+checks.imageBytes=(d,b)=>/bits\s*\/\s*8\b/.test(j(d))&&!/bits\s*\/\s*8\b/.test(j(b));
 function staticRules(data){return (rubric?.rules||[]).filter(r=>r.type!=='files').map(r=>{let ok=false;try{ok=!!checks[r.type](data,base);}catch(e){}return {...r,ok};});}
 // Three basic improvements (knowledge), one verified improved operation,
 // and one distinct extension (thinking). No credit for unchanged starter code.
@@ -30,7 +34,7 @@ function assessCandidate(data,test){
  const valid=basic.length===3&&extra.length===1;
  const earned=changed?basic.filter(r=>r.ok).length:0;
  const operation=changed&&earned>0&&test.ok?1:0;
- const extension=changed&&test.ok&&extra[0]?.ok?1:0;
+ const extension=changed&&test.ok&&extra[0]?.ok&&(active!=='05_ex'||test.notes.includes('○ バイト表示'))?1:0;
  return {rules,changed,valid,earned,operation,extension,knowledge:earned+operation,total:earned+operation+extension};
 }
 async function gradeBoth(data){
