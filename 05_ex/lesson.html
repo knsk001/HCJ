@@ -1,0 +1,26 @@
+<h2>情報のデジタル化</h2>
+<section>
+<h3>第5回　画像のデジタル化</h3>
+<p>標本化（画素数）、量子化（階調数）、符号化（ビット表現）を学ぶ。RGB各色が同じ階調数の場合、非圧縮の理論情報量は幅×高さ×3×log₂(階調数) bit。ファイルの実容量とは異なる。</p>
+<a class="button" href="05_ex/">見本を開く</a>
+<p><a class="button" href="editor.html?lesson=05_ex">制作を始める（ログイン不要）</a></p><h4>基本コードを取得する</h4>
+<a class="button zip-button" href="05_ex/files.zip" download="05_ex/files.zip">教材一括ダウンロード（ZIP）</a>
+<p class="zip-help">HTML・CSS・JavaScriptの3ファイル入り。iPadでは「ファイル」アプリでZIPをタップして解凍してください。外部エディタで編集する場合に利用できます。</p>
+<p>ファイルを選ぶとコードを表示できます。</p>
+<div class="controls" aria-label="コードの選択">
+<button type="button" data-file="index.html" aria-pressed="false">HTML</button>
+<button type="button" data-file="style.css" aria-pressed="false">CSS</button>
+<button type="button" data-file="script.js" aria-pressed="false">JavaScript</button>
+</div>
+<div id="codePanel" hidden>
+<div class="code-heading"><h4 id="fileName"></h4><span id="lineCount"></span></div>
+<pre tabindex="0"><code id="codeArea"></code></pre>
+<button type="button" id="copyButton" class="button" disabled>コードをコピー</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<details><summary>ファイルをダウンロード</summary>
+<a href="05_ex/index.html" download="index.html">HTML</a>
+<a href="05_ex/style.css" download="style.css">CSS</a>
+<a href="05_ex/script.js" download="script.js">JS</a>
+</details>
+<h4>基本課題</h4><ol><li>HTML：画素数の選択肢に128を追加する。</li><li>HTML：階調数の選択肢に256を追加する。</li><li>CSS：背景色やボタンの色を16進数で変更する。</li></ol><p>変換を実行し、画素数と階調数を変えたときの見え方と情報量を比較する。基本課題完成を記録してから発展へ。</p><h4>発展課題</h4><p>JavaScript：bytes欄に情報量をバイトでも表示する。ヒント：bits / 8。単位は B または バイト。</p><p>画像は任意。個人情報のない画像を使う。画像は変換体験用で、提出ZIPに自動で含まれない。符号化のビット列自体は表示しない。</p><h4>提出</h4><p>振り返りを入力し、提出ZIPを先生指定の方法で提出する。</p></section>

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "type": "imageSize",
+      "label": "128画素の選択肢追加",
+      "axis": 0,
+      "points": 1
+    },
+    {
+      "type": "imageLevels",
+      "label": "256階調の選択肢追加",
+      "axis": 0,
+      "points": 1
+    },
+    {
+      "type": "colors",
+      "label": "16進数の色変更",
+      "axis": 0,
+      "points": 1
+    },
+    {
+      "type": "imageBytes",
+      "label": "バイト表示の追加",
+      "axis": 1,
+      "points": 1
+    }
+  ]
+}

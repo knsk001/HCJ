@@ -1,0 +1,6 @@
+body { font-family: sans-serif; background-color: #FFF7ED; color: #222222; padding: 16px; }
+h1 { color: #C2410C; font-size: 24px; }
+.pictures { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+canvas { display: block; width: 128px; height: 128px; image-rendering: pixelated; border: 1px solid #999999; }
+label { display: block; margin: 12px 0; }
+button { background-color: #C2410C; color: #FFFFFF; padding: 10px; border: 0; border-radius: 6px; }

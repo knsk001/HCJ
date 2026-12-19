@@ -1,1 +1,9 @@
-a
+<!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>画像のデジタル化</title><link rel="stylesheet" href="style.css"></head><body>
+<h1>画像のデジタル化</h1>
+<p>画素数と階調数を変えて比較しよう。</p>
+<label>画像を選ぶ（任意） <input id="photo" type="file" accept="image/*"></label>
+<div class="pictures"><div>元画像<canvas id="original" width="128" height="128"></canvas></div><div>変換後<canvas id="output" width="128" height="128"></canvas></div></div>
+<label>一辺の画素数 <select id="size"><option>16</option><option>32</option><option>64</option></select></label>
+<label>RGB各色の階調数 <select id="levels"><option>2</option><option>4</option><option>16</option></select></label>
+<button id="convert">変換する</button><p id="result"></p><p id="bytes"></p>
+<script src="script.js"></script></body></html>
