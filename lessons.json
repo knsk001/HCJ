@@ -18,5 +18,10 @@
     "folder": "04_ex",
     "title": "多要素認証",
     "hint": "HTML：練習用の説明を変更。CSS：16進数の色を変更。JS：password、authCode、判定メッセージを変更。"
+  },
+  {
+    "folder": "05_ex",
+    "title": "画像のデジタル化",
+    "hint": "HTML：128画素・256階調を追加。CSS：16進数の色を変更。発展：bits / 8 をbytes欄に表示。"
   }
 ]
