@@ -1,1 +1,40 @@
-a
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>サイコロシミュレーター</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>サイコロシミュレーター</h1>
+  <p>試行回数を変えて、各目の出る割合を比べよう。</p>
+  <label for="trials">試行回数</label>
+  <div class="controls">
+    <select id="trials">
+      <option value="60">60回</option>
+      <option value="600">600回</option>
+      <option value="6000">6000回</option>
+    </select>
+    <button id="roll">実行</button>
+    <button id="reset">リセット</button>
+  </div>
+
+  <section class="comparison" aria-label="実験結果">
+    <p class="total">実際の試行回数：<strong id="total">0</strong> 回</p>
+    <p class="theory"><span class="key"></span> 理論上の確率：1/<span id="faceCount"></span>（<span id="theory"></span>%）</p>
+    <table>
+      <thead>
+        <tr><th scope="col">目</th><th scope="col">度数</th><th scope="col">相対度数</th><th scope="col">グラフ <small>0～<span id="scale"></span>%</small></th></tr>
+      </thead>
+      <tbody id="results"></tbody>
+    </table>
+    <p class="note">緑の線は理論上の確率。各行のグラフは同じ目盛りです。</p>
+  </section>
+  <p class="formula">相対度数（%）＝ 度数 ÷ 試行回数 × 100</p>
+  <p class="note">実行するたびに新しい実験になります。結果を累積しません。</p>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

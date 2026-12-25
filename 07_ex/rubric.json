@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "type": "diceTrials",
+      "label": "12000回の選択肢追加",
+      "axis": 0,
+      "points": 1
+    },
+    {
+      "type": "colors",
+      "label": "16進数の色変更",
+      "axis": 0,
+      "points": 1
+    },
+    {
+      "type": "diceInitial",
+      "label": "初期試行回数を600に変更",
+      "axis": 0,
+      "points": 1
+    },
+    {
+      "type": "diceSides",
+      "label": "8面または10面への変更",
+      "axis": 1,
+      "points": 1
+    }
+  ]
+}
