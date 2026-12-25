@@ -30,16 +30,21 @@ const jumpInitial=s=>Number(clean(s).match(/\bconst\s+initialSpeed\s*=\s*(\d+(?:
 const jumpNames=s=>[...((clean(s).match(/\bconst\s+places\s*=\s*\[([^]*?)\n\s*\];/)?.[1]||'').matchAll(/\[\s*["']([^"'\n]+)["']\s*,\s*(\d+(?:\.\d+)?)\s*\]/g))].filter(m=>Number(m[2])>0).map(m=>m[1]);
 checks.jumpSpeed=(d,b)=>jumpInitial(j(d))===4&&jumpInitial(j(b))!==4;
 checks.jumpPlace=(d,b)=>jumpNames(j(d)).some(n=>!jumpNames(j(b)).includes(n));
+// 第7回：試行回数の選択肢、初期値、面数
+const diceNumber=(s,name)=>Number(clean(s).match(new RegExp('\\bconst\\s+'+name+'\\s*=\\s*(\\d+)\\s*;'))?.[1]);
+checks.diceTrials=(d,b)=>selectOptions(h(d),'trials').includes('12000')&&!selectOptions(h(b),'trials').includes('12000');
+checks.diceInitial=(d,b)=>diceNumber(j(d),'initialTrials')===600&&diceNumber(j(b),'initialTrials')!==600;
+checks.diceSides=(d,b)=>[8,10].includes(diceNumber(j(d),'sides'))&&diceNumber(j(d),'sides')!==diceNumber(j(b),'sides');
 function staticRules(data){return (rubric?.rules||[]).filter(r=>r.type!=='files').map(r=>{let ok=false;try{ok=!!checks[r.type](data,base);}catch(e){}return {...r,ok};});}
 // Three basic improvements (knowledge), one verified improved operation,
 // and one distinct extension (thinking). No credit for unchanged starter code.
 function assessCandidate(data,test){
- const rules=staticRules(data).map(r=>active==='06_ex'&&r.type==='jumpSpeed'?{...r,ok:r.ok&&test.notes.includes('○ 初期値4')}:r), basic=rules.filter(r=>r.axis===0), extra=rules.filter(r=>r.axis===1);
+ const rules=staticRules(data).map(r=>active==='06_ex'&&r.type==='jumpSpeed'?{...r,ok:r.ok&&test.notes.includes('○ 初期値4')}:active==='07_ex'&&r.type==='diceInitial'?{...r,ok:r.ok&&test.notes.includes('○ 初期値600')}:active==='07_ex'&&r.type==='diceTrials'?{...r,ok:r.ok&&test.notes.includes('○ 12000回の集計')}:r), basic=rules.filter(r=>r.axis===0), extra=rules.filter(r=>r.axis===1);
  const changed=files.some(n=>norm(data[n])!==norm(base[n]));
  const valid=basic.length===3&&extra.length===1;
  const earned=changed?basic.filter(r=>r.ok).length:0;
  const operation=changed&&earned>0&&test.ok?1:0;
- const extension=changed&&test.ok&&extra[0]?.ok&&(active!=='05_ex'||test.notes.includes('○ バイト表示'))&&(active!=='06_ex'||test.notes.includes('○ 追加天体の計算'))?1:0;
+ const extension=changed&&test.ok&&extra[0]?.ok&&(active!=='05_ex'||test.notes.includes('○ バイト表示'))&&(active!=='06_ex'||test.notes.includes('○ 追加天体の計算'))&&(active!=='07_ex'||test.notes.includes('○ 8面・10面の集計'))?1:0;
  return {rules,changed,valid,earned,operation,extension,knowledge:earned+operation,total:earned+operation+extension};
 }
 async function gradeBoth(data){

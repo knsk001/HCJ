@@ -41,6 +41,38 @@ function hcjTest(lesson,data){return new Promise(resolve=>{
   const extra=opts.filter(o=>!expected.some(([n])=>n===o.textContent));
   if(extra.length)test('追加天体の計算',()=>extra.every(o=>o.textContent.trim()&&opts.filter(x=>x.textContent===o.textContent).length===1&&run(o,3)&&run(o,4)));
  }
+ else if(lesson==='07_ex'){
+  const select=$('trials'), initial=Number(select.value), opts=[...select.options].map(o=>Number(o.value));
+  const faces=Number(text('faceCount'));
+  const rows=()=>[...$('results').querySelectorAll('tr')];
+  const near=(a,b)=>Math.abs(parseFloat(a)-b)<=0.0051;
+  const empty=()=>Number(text('total'))===0&&rows().length===faces&&rows().every((r,i)=>Number(r.cells[0].textContent)===i+1&&Number(r.cells[1].textContent)===0&&r.cells[2].textContent.trim()==='—'&&parseFloat(r.querySelector('.bar').style.width)===0);
+  test('初期表示',()=>[60,600].includes(initial)&&[6,8,10].includes(faces)&&[60,600,6000].every(n=>opts.includes(n))&&empty()&&near(text('theory'),100/faces));
+  if(initial===600)notes.push('○ 初期値600');
+  // 固定した乱数列を使い、偶然による誤判定を防ぐ。
+  const run=(n,pattern)=>{
+   if(![6,8,10].includes(faces)||!opts.includes(n))return false;
+   const sequence=pattern||[0,0,1,faces-1,2], expected=Array(faces).fill(0);
+   for(let i=0;i<n;i++)expected[sequence[i%sequence.length]]++;
+   let calls=0;const original=Math.random;
+   try{
+    Math.random=()=>{const k=sequence[calls%sequence.length];calls++;return (k+0.5)/faces;};
+    select.value=String(n);click($('roll'));
+   }finally{Math.random=original;}
+   const scale=Number(text('scale')), all=rows();
+   return calls===n&&Number(text('total'))===n&&all.length===faces&&near(text('theory'),100/faces)&&scale>=Math.max(...expected.map(c=>c/n*100),100/faces)&&all.every((r,i)=>{
+    const rate=expected[i]/n*100;
+    return Number(r.cells[0].textContent)===i+1&&Number(r.cells[1].textContent)===expected[i]&&near(r.cells[2].textContent,rate)&&
+     Math.abs(parseFloat(r.querySelector('.bar').style.width)-rate/scale*100)<0.01&&
+     Math.abs(parseFloat(r.querySelector('.reference').style.left)-(100/faces)/scale*100)<0.01;
+   });
+  };
+  for(const n of [60,600,6000])test(n+'回の集計',()=>run(n));
+  test('再実行・累積なし',()=>run(60,[faces-1])&&run(60,[0,1]));
+  if(opts.includes(12000))test('12000回の集計',()=>run(12000));
+  if([8,10].includes(faces))test('8面・10面の集計',()=>run(600,[...Array(faces).keys()]));
+  test('リセット',()=>{click($('reset'));return empty();});
+ }
  else {ok=false;notes.push('動作テスト未登録');}
  if(window.__hcjErrors?.length){ok=false;notes.push(...window.__hcjErrors.map(x=>'実行エラー：'+x));}parent.postMessage({token,ok,notes},'*');};
  try{const doc=new DOMParser().parseFromString(data['index.html'],'text/html');doc.querySelectorAll('base,meta[http-equiv],link,script[src],iframe,object,embed,form').forEach(e=>e.remove());const meta=doc.createElement('meta');meta.httpEquiv='Content-Security-Policy';meta.content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";doc.head.prepend(meta);const pre=doc.createElement('script');pre.textContent="window.__hcjErrors=[];addEventListener('error',e=>window.__hcjErrors.push(e.message));addEventListener('unhandledrejection',e=>window.__hcjErrors.push(String(e.reason)));";meta.after(pre);const style=doc.createElement('style');style.textContent=data['style.css'].replace(/<\/style/gi,'<\\/style');doc.head.append(style);const js=doc.createElement('script');js.textContent=data['script.js'].replace(/<\/script/gi,'<\\/script');doc.body.append(js);const runner=doc.createElement('script');runner.textContent='setTimeout(()=>('+harness.toString()+')('+JSON.stringify(lesson)+','+JSON.stringify(token)+'),100);';doc.body.append(runner);frame.srcdoc='<!doctype html>'+doc.documentElement.outerHTML;timer=setTimeout(()=>finish({ok:false,notes:['応答なし・要確認']}),3500);document.body.append(frame);}catch(e){finish({ok:false,notes:['テスト準備失敗：'+e.message]});}
