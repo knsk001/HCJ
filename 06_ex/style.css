@@ -1,0 +1,20 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; font-family: sans-serif; background-color: #FFF7ED; color: #222222; line-height: 1.5; }
+main { max-width: 600px; margin: auto; }
+h1 { font-size: 24px; color: #C2410C; margin: 0 0 8px; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+label { display: block; font-weight: bold; margin: 12px 0 4px; }
+select { width: 100%; min-height: 44px; font: inherit; padding: 6px 10px; border: 1px solid #94A3B8; border-radius: 6px; background-color: #FFFFFF; }
+.gravity { margin: 6px 0; }
+input[type="range"] { width: 100%; min-height: 36px; margin: 0; accent-color: #C2410C; }
+.comparison { background-color: #FFFFFF; border: 1px solid #FED7AA; border-radius: 8px; padding: 14px; margin-top: 14px; }
+.bar-label { display: flex; justify-content: space-between; gap: 8px; margin: 7px 0 3px; }
+.track { height: 24px; border-radius: 4px; background-color: #E2E8F0; overflow: hidden; }
+.bar { height: 100%; }
+.earth { background-color: #2563EB; }
+.selected { background-color: #C2410C; }
+.range-labels { display: flex; justify-content: space-between; color: #475569; font-size: 13px; }
+.ratio { text-align: center; margin: 12px 0 0; }
+.ratio strong { font-size: 24px; color: #9A3412; }
+.formula { font-weight: bold; margin-bottom: 4px; }
+.note { font-size: 13px; margin-top: 4px; color: #475569; }

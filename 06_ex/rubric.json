@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "rules": [
+    {"type":"profile","label":"予想や調べたいことの説明文追加","axis":0,"points":1},
+    {"type":"colors","label":"16進数の色変更","axis":0,"points":1},
+    {"type":"jumpSpeed","label":"初速度の初期値を4に変更","axis":0,"points":1},
+    {"type":"jumpPlace","label":"別の天体と重力加速度の追加","axis":1,"points":1}
+  ]
+}

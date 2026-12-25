@@ -1,1 +1,37 @@
-a
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宇宙ジャンプシミュレーター</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>宇宙ジャンプシミュレーター</h1>
+  <p>同じ初速度で真上に跳んだときの高さを比べよう。</p>
+
+  <label for="place">場所</label>
+  <select id="place"></select>
+  <p class="gravity">重力加速度：<strong id="gravity"></strong> m/s²</p>
+
+  <label for="speed">初速度：<strong id="speedValue"></strong> m/s</label>
+  <input id="speed" type="range" min="1" max="5" step="0.1">
+  <div class="range-labels"><span>1 m/s</span><span>5 m/s</span></div>
+
+  <section class="comparison" aria-label="最高到達点の比較">
+    <h2>ジャンプの高さ（最高到達点）</h2>
+    <div class="bar-label"><span>地球</span><strong id="earthHeight"></strong></div>
+    <div class="track"><div id="earthBar" class="bar earth"></div></div>
+    <div class="bar-label"><span id="placeName"></span><strong id="jumpHeight"></strong></div>
+    <div class="track"><div id="jumpBar" class="bar selected"></div></div>
+    <div class="range-labels"><span>0 m</span><span id="scale"></span></div>
+    <p class="ratio">地球の <strong id="ratio"></strong> 倍</p>
+  </section>
+
+  <p class="formula">高さ h = v² ÷ (2 × g)</p>
+  <p class="note">空気抵抗なし、重力加速度一定のモデル。木星など固体の地表がない天体は参考の重力加速度で計算します。</p>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
