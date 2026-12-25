@@ -25,16 +25,21 @@ const selectOptions=(html,id)=>{const doc=new DOMParser().parseFromString(html,'
 checks.imageSize=(d,b)=>selectOptions(h(d),'size').includes('128')&&!selectOptions(h(b),'size').includes('128');
 checks.imageLevels=(d,b)=>selectOptions(h(d),'levels').includes('256')&&!selectOptions(h(b),'levels').includes('256');
 checks.imageBytes=(d,b)=>/bits\s*\/\s*8\b/.test(j(d))&&!/bits\s*\/\s*8\b/.test(j(b));
+// 第6回：初速度の変更と天体データの追加
+const jumpInitial=s=>Number(clean(s).match(/\bconst\s+initialSpeed\s*=\s*(\d+(?:\.\d+)?)\s*;/)?.[1]);
+const jumpNames=s=>[...((clean(s).match(/\bconst\s+places\s*=\s*\[([^]*?)\n\s*\];/)?.[1]||'').matchAll(/\[\s*["']([^"'\n]+)["']\s*,\s*(\d+(?:\.\d+)?)\s*\]/g))].filter(m=>Number(m[2])>0).map(m=>m[1]);
+checks.jumpSpeed=(d,b)=>jumpInitial(j(d))===4&&jumpInitial(j(b))!==4;
+checks.jumpPlace=(d,b)=>jumpNames(j(d)).some(n=>!jumpNames(j(b)).includes(n));
 function staticRules(data){return (rubric?.rules||[]).filter(r=>r.type!=='files').map(r=>{let ok=false;try{ok=!!checks[r.type](data,base);}catch(e){}return {...r,ok};});}
 // Three basic improvements (knowledge), one verified improved operation,
 // and one distinct extension (thinking). No credit for unchanged starter code.
 function assessCandidate(data,test){
- const rules=staticRules(data), basic=rules.filter(r=>r.axis===0), extra=rules.filter(r=>r.axis===1);
+ const rules=staticRules(data).map(r=>active==='06_ex'&&r.type==='jumpSpeed'?{...r,ok:r.ok&&test.notes.includes('○ 初期値4')}:r), basic=rules.filter(r=>r.axis===0), extra=rules.filter(r=>r.axis===1);
  const changed=files.some(n=>norm(data[n])!==norm(base[n]));
  const valid=basic.length===3&&extra.length===1;
  const earned=changed?basic.filter(r=>r.ok).length:0;
  const operation=changed&&earned>0&&test.ok?1:0;
- const extension=changed&&test.ok&&extra[0]?.ok&&(active!=='05_ex'||test.notes.includes('○ バイト表示'))?1:0;
+ const extension=changed&&test.ok&&extra[0]?.ok&&(active!=='05_ex'||test.notes.includes('○ バイト表示'))&&(active!=='06_ex'||test.notes.includes('○ 追加天体の計算'))?1:0;
  return {rules,changed,valid,earned,operation,extension,knowledge:earned+operation,total:earned+operation+extension};
 }
 async function gradeBoth(data){

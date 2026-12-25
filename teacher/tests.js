@@ -17,6 +17,30 @@ function hcjTest(lesson,data){return new Promise(resolve=>{
  if([...$('levels').options].some(o=>o.value==='256'))test('256階調',()=>run(32,256));
  if($('bytes')?.textContent.trim()){const byteOK=[16,32].every(n=>{run(n,4);return new RegExp('(?:^|[^0-9])'+(n*n*6/8)+'\\s*(?:B\\b|バイト)').test(text('bytes'));});notes.push(byteOK?'○ バイト表示':'要確認 バイト表示');}
  }
+ else if(lesson==='06_ex'){
+  const expected=[['地球',9.81],['月',1.62],['火星',3.71],['水星',3.70],['金星',8.87],['木星',24.79]];
+  const opts=[...$('place').options];
+  const initial=Number($('speed').value);
+  const near=(actual,want)=>Math.abs(parseFloat(actual)-want)<=0.0051;
+  const run=(o,v)=>{
+   $('place').selectedIndex=o.index;
+   $('speed').value=String(v);
+   $('place').dispatchEvent(new Event('change'));
+   $('speed').dispatchEvent(new Event('input'));
+   const g=Number(o.value), earth=v*v/(2*9.81), jump=v*v/(2*g), max=parseFloat(text('scale'));
+   return Number.isFinite(g)&&g>0&&near(text('speedValue'),v)&&near(text('gravity'),g)&&
+    text('placeName')===o.textContent&&near(text('earthHeight'),earth)&&near(text('jumpHeight'),jump)&&near(text('ratio'),jump/earth)&&
+    max>=Math.max(earth,jump)&&Math.abs(parseFloat($('earthBar').style.width)-earth/max*100)<0.01&&
+    Math.abs(parseFloat($('jumpBar').style.width)-jump/max*100)<0.01;
+  };
+  test('初期表示・初速度範囲',()=>[3,4].includes(initial)&&near(text('speedValue'),initial)&&Number($('speed').min)===1&&Number($('speed').max)===5&&Number($('speed').step)===0.1);
+  if(initial===4&&near(text('speedValue'),4))notes.push('○ 初期値4');
+  for(const [n,g] of expected){
+   test(n+'の重力と高さ',()=>{const o=opts.find(o=>o.textContent===n&&Number(o.value)===g);return !!o&&run(o,3)&&run(o,4.5);});
+  }
+  const extra=opts.filter(o=>!expected.some(([n])=>n===o.textContent));
+  if(extra.length)test('追加天体の計算',()=>extra.every(o=>o.textContent.trim()&&opts.filter(x=>x.textContent===o.textContent).length===1&&run(o,3)&&run(o,4)));
+ }
  else {ok=false;notes.push('動作テスト未登録');}
  if(window.__hcjErrors?.length){ok=false;notes.push(...window.__hcjErrors.map(x=>'実行エラー：'+x));}parent.postMessage({token,ok,notes},'*');};
  try{const doc=new DOMParser().parseFromString(data['index.html'],'text/html');doc.querySelectorAll('base,meta[http-equiv],link,script[src],iframe,object,embed,form').forEach(e=>e.remove());const meta=doc.createElement('meta');meta.httpEquiv='Content-Security-Policy';meta.content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'";doc.head.prepend(meta);const pre=doc.createElement('script');pre.textContent="window.__hcjErrors=[];addEventListener('error',e=>window.__hcjErrors.push(e.message));addEventListener('unhandledrejection',e=>window.__hcjErrors.push(String(e.reason)));";meta.after(pre);const style=doc.createElement('style');style.textContent=data['style.css'].replace(/<\/style/gi,'<\\/style');doc.head.append(style);const js=doc.createElement('script');js.textContent=data['script.js'].replace(/<\/script/gi,'<\\/script');doc.body.append(js);const runner=doc.createElement('script');runner.textContent='setTimeout(()=>('+harness.toString()+')('+JSON.stringify(lesson)+','+JSON.stringify(token)+'),100);';doc.body.append(runner);frame.srcdoc='<!doctype html>'+doc.documentElement.outerHTML;timer=setTimeout(()=>finish({ok:false,notes:['応答なし・要確認']}),3500);document.body.append(frame);}catch(e){finish({ok:false,notes:['テスト準備失敗：'+e.message]});}
