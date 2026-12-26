@@ -20,8 +20,37 @@ async function openLesson(folder, button) {
         a.removeAttribute('rel');
       }
     }
+    arrangeLessonActions(folder);
     bindCode(folder);
   } catch(e) {if(current===version)lessonPanel.textContent='教材を読み込めませんでした。';}
+}
+// 教材画面の入口を横一列にまとめる。既存のリンク先やダウンロード属性は保持する。
+function arrangeLessonActions(folder) {
+  const sampleHref='sample.html?lesson='+encodeURIComponent(folder);
+  const editorHref='editor.html?lesson='+encodeURIComponent(folder);
+  const section=lessonPanel.querySelector('section');
+  if(!section)return;
+  const anchors=Array.from(section.querySelectorAll('a.button'));
+  const sample=anchors.find(a=>a.getAttribute('href')===sampleHref);
+  const editor=anchors.find(a=>a.getAttribute('href')===editorHref);
+  const zip=anchors.find(a=>a.classList.contains('zip-button')&&a.hasAttribute('download'));
+  if(!sample||!editor)return;
+  // Python版など、対応する一括ダウンロードがない場合は2つだけ並べる。
+  const links=[sample,editor,...(zip?[zip]:[])];
+  const group=document.createElement('div');
+  group.className='lesson-actions';
+  group.dataset.count=String(links.length);
+  group.setAttribute('role','group');
+  group.setAttribute('aria-label','教材の操作');
+  const parent=sample.parentElement;
+  const sampleWrapper=parent.tagName==='P'&&parent.children.length===1&&parent.textContent.trim()===sample.textContent.trim()?parent:sample;
+  sampleWrapper.before(group);
+  for(const link of links){
+    const wrapper=link.parentElement;
+    const removeWrapper=wrapper.tagName==='P'&&wrapper.children.length===1&&wrapper.textContent.trim()===link.textContent.trim();
+    group.append(link);
+    if(removeWrapper)wrapper.remove();
+  }
 }
 function bindCode(folder) {
 const get = id => lessonPanel.querySelector('#'+id);

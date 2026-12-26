@@ -39,3 +39,31 @@ pre { white-space: pre; max-width: 100%; overflow-x: auto; border: 1px solid #CB
 .lesson-tabs button { flex:0 0 auto; background:#C2410C; color:#FFFFFF; border:1px solid #C2410C; font-weight:bold; }
 .lesson-tabs button[aria-pressed="true"] { background:#FFFFFF; color:#C2410C; }
 [data-lesson-panel][hidden] { display:none; }
+
+
+/* 教材の操作ボタン：iPadの縦向き・横向きとも同じ行に表示 */
+.lesson-actions {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin:8px 0 16px;
+}
+.lesson-actions[data-count="2"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.lesson-actions .button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  min-height:62px;
+  padding:10px 8px;
+  margin:0;
+  text-align:center;
+  line-height:1.45;
+  font-size:clamp(14px,1.8vw,16px);
+  font-weight:600;
+  overflow-wrap:anywhere;
+}
+@media(max-width:560px) {
+  .lesson-actions,.lesson-actions[data-count="2"] { grid-template-columns:1fr; }
+  .lesson-actions .button { min-height:48px;font-size:15px; }
+}
