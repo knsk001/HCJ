@@ -1,0 +1,21 @@
+*{box-sizing:border-box}
+body{margin:0;padding:14px;background-color:#FFFFFF;color:#222222;font:16px/1.5 system-ui,-apple-system,sans-serif}
+h2{font-size:19px;margin:0 0 12px}
+h3{font-size:16px;margin:0 0 10px}
+p{margin:9px 0}
+button,select{font:inherit;border:1px solid #C2410C;border-radius:6px;background-color:#FFFFFF;color:#9A3412;min-height:44px;padding:6px 12px;cursor:pointer}
+button:disabled,select:disabled,input:disabled{opacity:.5;cursor:default}
+label{display:block;font-weight:bold;margin:12px 0 4px}
+select{display:block;width:100%;color:#222222;border-color:#94A3B8}
+input[type="range"]{width:100%;min-height:36px;margin:0;accent-color:#C2410C}
+.range-labels{display:flex;justify-content:space-between;font-size:12px;color:#475569}
+.comparison{border:1px solid #FED7AA;border-radius:8px;background-color:#FFFDF9;padding:12px;margin-top:14px}
+.bar-label{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:8px 0 3px}
+.track{height:24px;background-color:#E2E8F0;overflow:hidden;border-radius:4px}
+.bar{height:100%;width:0}
+.earth{background-color:#2563EB}.selected{background-color:#C2410C}
+.ratio{text-align:center;margin:10px 0 0}
+.ratio strong{font-size:24px;color:#9A3412}
+.formula{font-size:14px;font-weight:bold}
+.note{font-size:12px;color:#475569}
+:focus-visible{outline:3px solid #2563EB;outline-offset:2px}

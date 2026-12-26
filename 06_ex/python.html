@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><title>宇宙ジャンプ</title></head>
+<body>
+<h2>宇宙ジャンプ</h2>
+      <label for="place">場所</label>
+      <select id="place" disabled><option>Pythonを実行してください</option></select>
+      <p>重力加速度：<strong id="gravity">—</strong> m/s²</p>
+      <label for="speed">初速度：<strong id="speedValue">3.0</strong> m/s</label>
+      <input id="speed" type="range" min="1" max="5" step="0.1" value="3" disabled>
+      <div class="range-labels"><span>1 m/s</span><span>5 m/s</span></div>
+      <div class="comparison" aria-label="ジャンプの高さの比較">
+        <h3>ジャンプの高さ（最高到達点）</h3>
+        <div class="bar-label"><span>地球（基準）</span><strong id="earthHeight">—</strong></div>
+        <div class="track"><div id="earthBar" class="bar earth"></div></div>
+        <div class="bar-label"><span id="placeName">選択した天体</span><strong id="jumpHeight">—</strong></div>
+        <div class="track"><div id="jumpBar" class="bar selected"></div></div>
+        <div class="range-labels"><span>0 m</span><span id="scale">—</span></div>
+        <p class="ratio">地球の <strong id="ratio">—</strong> 倍</p>
+      </div>
+      <p class="formula">高さ h = v² ÷ (2 × g)</p>
+      <p class="note">空気抵抗なし、重力加速度一定。地球の基準値は9.81 m/s²。木星などは参考値で計算します。</p>
+</body>
+</html>

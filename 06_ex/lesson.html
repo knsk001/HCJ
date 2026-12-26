@@ -2,8 +2,7 @@
 <section>
 <h3>第6回　宇宙ジャンプシミュレーター</h3>
 <p>現実の現象を簡略化したものをモデルといい、モデルを使って条件を変えながら結果を調べることをシミュレーションという。今回は空気抵抗を無視し、同じ初速度で真上に跳ぶモデルを使う。最高到達点は h = v² ÷ (2 × g) で求める。</p>
-<a class="button" href="06_ex/">見本を開く</a>
-<p><a class="button" href="editor.html?lesson=06_ex">制作を始める（ログイン不要）</a></p>
+<p><a class="button" href="editor.html?lesson=06_ex">制作を始める（Python・ログイン不要）</a></p>
 <h4>シミュレーションで調べる</h4>
 <ol>
 <li>初速度を3.0 m/sにそろえ、地球・月・火星・木星の高さを比較する。</li>
@@ -11,14 +10,12 @@
 <li>初速度をそろえた場合、重力加速度と高さにはどのような関係があるか考える。</li>
 </ol>
 <p>木星など固体の地表がない天体では、参考の重力加速度による仮想的な計算を行う。</p>
-<h4>基本コードを取得する</h4>
-<a class="button zip-button" href="06_ex/files.zip" download="files.zip">教材一括ダウンロード（ZIP）</a>
-<p class="zip-help">HTML・CSS・JavaScriptの3ファイル入り。iPadでは「ファイル」アプリでZIPをタップして解凍してください。外部エディタで編集する場合に利用できます。</p>
-<p>ファイルを選ぶとコードを表示できます。</p>
+<h4>基本コード</h4>
+<p>HTMLは画面の構造、CSSは見た目、Pythonは計算を担当する。各ボタンで基本コードを確認できる。</p>
 <div class="controls" aria-label="コードの選択">
-<button type="button" data-file="index.html" aria-pressed="false">HTML</button>
-<button type="button" data-file="style.css" aria-pressed="false">CSS</button>
-<button type="button" data-file="script.js" aria-pressed="false">JavaScript</button>
+<button type="button" data-file="python.html" aria-pressed="false">HTML</button>
+<button type="button" data-file="python.css" aria-pressed="false">CSS</button>
+<button type="button" data-file="model.py" aria-pressed="false">Python</button>
 </div>
 <div id="codePanel" hidden>
 <div class="code-heading"><h4 id="fileName"></h4><span id="lineCount"></span></div>
@@ -26,21 +23,18 @@
 <button type="button" id="copyButton" class="button" disabled>コードをコピー</button>
 </div>
 <p id="status" role="status" aria-live="polite"></p>
-<details><summary>ファイルをダウンロード</summary>
-<a href="06_ex/index.html" download="index.html">HTML</a>
-<a href="06_ex/style.css" download="style.css">CSS</a>
-<a href="06_ex/script.js" download="script.js">JS</a>
-</details>
 <h4>基本課題</h4>
 <ol>
-<li>HTML：見出しの下の説明文に、調べたいことや予想を追加する。</li>
-<li>CSS：背景色やグラフの色を16進数で変更する。</li>
-<li>JavaScript：<code>initialSpeed</code> の値を3から4に変更し、最初の表示が変わることを確認する。</li>
+<li>実行して、場所によるジャンプの高さを比較する。</li>
+<li>Pythonの <code>initial_speed</code> を3から4に変更し、最初の表示の変化を確認する。</li>
+<li>必要に応じてHTMLの説明文やCSSのグラフ色を変更する。</li>
 </ol>
-<p>実行して確認し、基本課題の完成を記録してから発展課題に進む。</p>
 <h4>発展課題</h4>
-<p>JavaScript：別の天体の重力加速度を調べ、<code>places</code> に天体名と重力加速度を1行追加する。新しい天体を選んで計算できることを確認する。</p>
-<p>ヒント：既存の最後の行にコンマを付け、同じ形式で追加する。振り返りに重力加速度の出典と計算結果を記録する。</p>
-<h4>提出</h4>
-<p>理解したこと、変更内容、結果から分かったことを振り返りに入力し、提出ZIPを先生指定の方法で提出する。</p>
+<p>別の天体の重力加速度を調べ、Pythonの <code>places</code> に天体名と重力加速度を1行追加する。出典と計算結果を記録する。</p>
+<h4>記録</h4>
+<p>Python版は試作段階のため、提出ZIPと自動評価は未対応。結果は授業プリントに記録し、必要に応じてコードをファイル保存する。</p>
+<details><summary>従来のJavaScript版（予備）</summary>
+<p><a class="button" href="06_ex/">見本を開く</a> <a class="button" href="editor.html?lesson=06_ex&amp;mode=js">従来の制作室・提出</a></p>
+<p><a href="06_ex/files.zip" download="files.zip">従来のJS教材ZIP</a></p>
+</details>
 </section>
