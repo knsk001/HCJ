@@ -67,3 +67,18 @@ pre { white-space: pre; max-width: 100%; overflow-x: auto; border: 1px solid #CB
   .lesson-actions,.lesson-actions[data-count="2"] { grid-template-columns:1fr; }
   .lesson-actions .button { min-height:48px;font-size:15px; }
 }
+
+
+/* 操作ボタンの色：目に優しい落ち着いた赤・緑・青 */
+.lesson-actions .button:nth-child(1) {
+  background-color:#B35C5C;
+  border-color:#B35C5C;
+}
+.lesson-actions .button:nth-child(2) {
+  background-color:#557F5E;
+  border-color:#557F5E;
+}
+.lesson-actions .button:nth-child(3) {
+  background-color:#527A9E;
+  border-color:#527A9E;
+}
