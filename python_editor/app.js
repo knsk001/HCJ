@@ -5,7 +5,8 @@ const names={html:"python.html",css:"python.css",python:"model.py"};
 let base=null, data={}, tab="python", workerSource="", previewSource="", font=16, frame=null, ready=false,busy=false;
 let pending=null,timer=0,nextId=0,appliedCode=null,config=null,result=null,dirty=true;
 let previewReady=false,previewError="";
-const storageKey="HCJ-python-06-v1";
+const storageKey="HCJ-python-06-v2";
+const oldStorageKey="HCJ-python-06-v1";
 function persist(){
   try{localStorage.setItem(storageKey,JSON.stringify(data));}catch{}
 }
@@ -113,9 +114,9 @@ function frameHTML(source){
     let worker=null,url=null;
     try{
       url=URL.createObjectURL(new Blob([${safeSource}],{type:"text/javascript"}));
-      worker=new Worker(url,{type:"module"});
-      worker.onmessage=e=>{const m=e.data;if(m&&["ready","result","error","fatal"].includes(m.type))send(m);};
-      worker.onerror=e=>{send({type:"fatal",message:"Python実行環境の読み込みができません。ネットワークやブラウザの設定を確認してください。"});e.preventDefault();};
+      worker=new Worker(url,{type:"classic"});
+      worker.onmessage=e=>{const m=e.data;if(m&&["ready","progress","result","error","fatal"].includes(m.type))send(m);};
+      worker.onerror=e=>{send({type:"fatal",message:"Python実行用Workerの起動に失敗しました。"+(e.message?" 詳細："+String(e.message).slice(0,350):" 詳細を取得できません。")+" 通信環境を確認してください。"});e.preventDefault();};
       self.addEventListener("message",e=>{
         if(e.source!==parent||e.origin!==ownerOrigin||!e.data)return;
         if(e.data.type==="shutdown"){
@@ -175,7 +176,7 @@ function request(type,fields){
 }
 function validConfig(c){
   return c&&Array.isArray(c.places)&&c.places.length>0&&c.places.length<=30&&c.places.every(p=>Array.isArray(p)&&p.length===2&&typeof p[0]==="string"&&p[0].length<=40&&typeof p[1]==="number"&&Number.isFinite(p[1])&&p[1]>0&&p[1]<=1000)&&
-    new Set(c.places.map(p=>p[0])).size===c.places.length&&typeof c.initial_speed==="number"&&Number.isFinite(c.initial_speed)&&c.initial_speed>=1&&c.initial_speed<=5;
+    new Set(c.places.map(p=>p[0])).size===c.places.length&&typeof c.initial_place==="string"&&c.places.some(p=>p[0]===c.initial_place)&&typeof c.initial_speed==="number"&&Number.isFinite(c.initial_speed)&&c.initial_speed>=1&&c.initial_speed<=5;
 }
 function validResult(r,c){
   return r&&c&&c.places.some(p=>p[0]===r.name&&p[1]===r.gravity)&&typeof r.speed==="number"&&r.speed>=1&&r.speed<=5&&
@@ -185,6 +186,7 @@ window.addEventListener("message",e=>{
   if(!frame||e.source!==frame.contentWindow||e.origin!=="null")return;
   const m=e.data;if(!m||typeof m.type!=="string")return;
   if(m.type==="fatal"){fail(typeof m.message==="string"?m.message.slice(0,500):"Python実行環境のエラー");return;}
+  if(m.type==="progress"&&!ready&&pending){status(typeof m.message==="string"?m.message.slice(0,300):"Pythonを起動しています…");return;}
   if(m.type==="ready"&&!ready&&pending){ready=true;sendPending();return;}
   if(!pending||m.id!==pending.id||!["result","error"].includes(m.type))return;
   clearTimeout(timer);
@@ -222,12 +224,45 @@ syncControls();
     if(responses.some(r=>!r.ok))throw Error("必要なファイルを読み込めませんでした。");
     const [html,css,python,worker,previewJS]=await Promise.all(responses.map(r=>r.text()));
     workerSource=worker;previewSource=previewJS;base={html,css,python};data={...base};
+    let message="「実行」を押してPythonを起動してください。";
     try{
       const saved=JSON.parse(localStorage.getItem(storageKey)||"null");
-      for(const k of Object.keys(names))if(typeof saved?.[k]==="string"&&saved[k].length<=32000)data[k]=saved[k];
+      if(saved){
+        for(const k of Object.keys(names))if(typeof saved[k]==="string"&&saved[k].length<=32000)data[k]=saved[k];
+      }else{
+        const old=JSON.parse(localStorage.getItem(oldStorageKey)||"null");
+        if(old){
+          for(const k of ["html","css"])if(typeof old[k]==="string"&&old[k].length<=32000)data[k]=old[k];
+          // v1の初期コードだけなら新版に切り替える。編集済みの場合は内容を残して、
+          // 新版の呼び出し部分を加える。v1の保存データ自体は削除しない。
+          const marker="\n# シミュレーションを行う関数";
+          const at=base.python.indexOf(marker);
+          const legacyBase=base.python.slice(0,at)
+            .replace('# 最初に表示する天体と初速度（m/s）\ninitial_place = "月"','# 最初に表示する初速度（m/s）')
+            .replace('# ジャンプの高さ（m）を求める関数','# ジャンプの高さ（m）を求める');
+          if(typeof old.python==="string"&&old.python.trim()!==legacyBase.trim()&&old.python.length<=15000){
+            let migrated=old.python.trimEnd()+"\n";
+            if(!/^\s*initial_place\s*=/m.test(migrated)){
+              const initialMarker="# 最初に表示する初速度（m/s）\n";
+              if(migrated.includes(initialMarker))migrated=migrated.replace(initialMarker,'# 最初に表示する天体と初速度（m/s）\ninitial_place = "月"\n');
+              else migrated+='\n# 最初に表示する天体\ninitial_place = "月"\n';
+            }
+            if(!/^\s*def\s+simulate\s*\(/m.test(migrated)){
+              migrated+="\n"+base.python.slice(at);
+            }else if(!/^\s*earth\s*,\s*jump\s*,\s*ratio\s*=\s*simulate\s*\(/m.test(migrated)){
+              migrated+='\n# 最初の条件でシミュレーションを実行\nearth, jump, ratio = simulate(initial_place, initial_speed)\n';
+            }
+            data.python=migrated;
+            message="旧版の編集内容を引き継ぎました。追加された関数を確認して実行してください。";
+          }else if(typeof old.python==="string"&&old.python.length>15000){
+            message="以前のコードは旧版の保存領域に残しています。新版の初期コードを表示しています。";
+          }
+          persist();
+        }
+      }
     }catch{}
     showTab();renderPreview();
-    status("「実行」を押してPythonを起動してください。");
+    status(message);
   }catch(e){status("読み込み失敗："+e.message,"error");}
   syncControls();
 })();

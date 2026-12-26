@@ -1,6 +1,6 @@
-// Pyodide v0.27.7 (pinned release): execute Python in a separate worker.
-// This source is loaded into an opaque-origin sandbox by app.js.
-import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.mjs";
+// Pyodide 0.27.7: classic Worker for opaque-origin iframe compatibility.
+// Keep all student code isolated from the HCJ origin.
+// The pinned 0.27.7 classic script provides self.loadPyodide.
 
 const indexURL = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
 let py, active = null, activeConfig = null, output = "";
@@ -12,7 +12,7 @@ function destroy(x) {
   if (x && typeof x.destroy === "function") x.destroy();
 }
 function validateConfig(value) {
-  const { places, initial_speed } = value;
+  const { places, initial_place, initial_speed } = value;
   if (!Array.isArray(places) || places.length < 1 || places.length > 30) throw Error("placesには1～30件の天体を記述してください。");
   const names = new Set();
   for (const item of places) {
@@ -24,26 +24,40 @@ function validateConfig(value) {
   }
   if (typeof initial_speed !== "number" || !Number.isFinite(initial_speed) || initial_speed < 1 || initial_speed > 5 ||
       Math.abs(initial_speed * 10 - Math.round(initial_speed * 10)) > 1e-7) throw Error("initial_speedは1～5の0.1刻みにしてください。");
-  return {places, initial_speed};
+  if (typeof initial_place !== "string" || !names.has(initial_place)) throw Error("initial_placeにはplacesに登録されている天体名を指定してください。");
+  return {places, initial_place, initial_speed};
 }
-function compute(namespace, config, name, speed) {
+// Python側の計算結果を確認し、表示用の形式にする（ここでは高さを計算しない）。
+function resultFor(config, name, speed, numbers) {
   const selected = config.places.find(item => item[0] === name);
   if (!selected || typeof speed !== "number" || !Number.isFinite(speed) || speed < 1 || speed > 5) throw Error("場所または初速度が不正です。");
-  namespace.set("_hcj_v", speed);
-  namespace.set("_hcj_g", selected[1]);
-  const json = py.runPython(
-    "import json as _hcj_json\n_hcj_earth = height(_hcj_v, 9.81)\n_hcj_jump = height(_hcj_v, _hcj_g)\n_hcj_json.dumps([_hcj_earth, _hcj_jump, _hcj_jump / _hcj_earth], allow_nan=False)",
-    {globals: namespace}
-  );
-  const numbers = JSON.parse(json);
   if (!Array.isArray(numbers) || numbers.length !== 3 || !numbers.every(v => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1000000) || numbers[0] <= 0) {
     throw Error("計算結果が表示可能な範囲ではありません。計算式を確認してください。");
   }
   return {name, speed, gravity: selected[1], earth:numbers[0], jump:numbers[1], ratio:numbers[2]};
 }
+// 天体や初速度を画面で変更したら、生徒に見える simulate 関数を呼び出す。
+function compute(namespace, config, name, speed) {
+  if (!config.places.some(p => p[0] === name) || typeof speed !== "number" || !Number.isFinite(speed) || speed < 1 || speed > 5) throw Error("場所または初速度が不正です。");
+  namespace.set("_hcj_place", name);
+  namespace.set("_hcj_v", speed);
+  const json = py.runPython(
+    "import json as _hcj_json\n_hcj_json.dumps(simulate(_hcj_place, _hcj_v), allow_nan=False)",
+    {globals: namespace}
+  );
+  return resultFor(config, name, speed, JSON.parse(json));
+}
 let loading;
 async function init() {
-  py = await loadPyodide({indexURL,stdout:capture,stderr:capture});
+  self.postMessage({type:"progress",message:"Pythonの実行環境を読み込んでいます…"});
+  try {
+    importScripts(indexURL+"pyodide.js");
+  } catch (e) {
+    throw Error("Pyodideの読み込み失敗（"+String(e.message||e).slice(0,350)+"）。通信環境を確認してください。");
+  }
+  if (typeof self.loadPyodide!=="function") throw Error("Python実行環境の初期化関数が見つかりません。");
+  self.postMessage({type:"progress",message:"Pythonを起動しています。初回は時間がかかります…"});
+  py = await self.loadPyodide({indexURL,stdout:capture,stderr:capture});
   self.postMessage({type:"ready"});
 }
 loading = init().catch(e => {
@@ -66,11 +80,15 @@ self.onmessage = async e => {
       try { candidate=dict(); } finally {destroy(dict);}
       destroy(py.runPython(m.code,{globals:candidate}));
       const config=validateConfig(JSON.parse(py.runPython(
-        "import json as _hcj_json\n_hcj_json.dumps({'places': list(places.items()), 'initial_speed': initial_speed}, allow_nan=False)",
+        "import json as _hcj_json\n_hcj_json.dumps({'places': list(places.items()), 'initial_place': initial_place, 'initial_speed': initial_speed}, allow_nan=False)",
         {globals:candidate}
       )));
-      const name=config.places.find(p=>p[0]==="月")?.[0] || config.places[0][0];
-      const result=compute(candidate,config,name,config.initial_speed);
+      // 最初の画面には model.py の最後の行が計算した値を使う。
+      const values=JSON.parse(py.runPython(
+        "_hcj_json.dumps([earth, jump, ratio], allow_nan=False)",
+        {globals: candidate}
+      ));
+      const result=resultFor(config,config.initial_place,config.initial_speed,values);
       destroy(active);active=candidate;candidate=null;activeConfig=config;
       self.postMessage({type:"result",id:m.id,config,result,output});
     } else {
