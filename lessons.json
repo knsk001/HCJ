@@ -33,7 +33,8 @@
   {
     "folder": "07_ex",
     "title": "サイコロシミュレーター",
-    "hint": "HTML：12000回を追加。CSS：16進数の色を変更。JS：initialTrialsを600に変更。発展：sidesを8または10に変更。"
+    "hint": "HTML：12000回を追加。CSS：16進数の色を変更。JS：initialTrialsを600に変更。発展：sidesを8または10に変更。",
+    "language": "python"
   },
   {
     "folder": "08_ex",

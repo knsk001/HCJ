@@ -19,9 +19,10 @@
       python = list.some(l=>l.folder===lesson && l.language==="python");
     }
     if (!python) { await loadScript("editor.js?v=15"); document.body.hidden=false; return; }
-    // The currently implemented Python lesson is 06_ex.
-    if(lesson!=="06_ex") throw new Error("このPython教材にはまだ対応していません。");
-    const r=await fetch("python_editor/view.html",{cache:"no-cache"});
+    // 教材ごとの表示テンプレート、共通の制作室を使用する。
+    const views={"06_ex":"view.html","07_ex":"dice-view.html"};
+    if(!Object.hasOwn(views,lesson))throw new Error("このPython教材にはまだ対応していません。");
+    const r=await fetch("python_editor/"+views[lesson],{cache:"no-cache"});
     if(!r.ok)throw new Error("Python制作室を読み込めません。");
     const view=new DOMParser().parseFromString(await r.text(),"text/html");
     const css=document.createElement("link");
@@ -33,7 +34,7 @@
     for(const el of document.head.querySelectorAll('link[rel="stylesheet"],style'))if(el!==css)el.remove();
     document.title=view.title;
     document.body.replaceChildren(...Array.from(view.body.children));
-    await loadScript("python_editor/app.js?v=3");
+    await loadScript("python_editor/app.js?v=4");
     document.body.hidden=false;
   }catch(e){
     const message=document.createElement("p");
