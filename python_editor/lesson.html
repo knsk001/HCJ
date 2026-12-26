@@ -1,0 +1,44 @@
+<h2>モデル化とシミュレーション</h2>
+<section>
+<h3>第7回　サイコロシミュレーター</h3>
+<p>偶然の要素を含む確率的モデルでは、同じ条件でも結果が変わる場合がある。今回は乱数を用いて公平なサイコロを再現し、試行回数と相対度数の関係を調べる。</p>
+<p><a class="button" href="07_ex/">① シミュレーションを始める（完成版）</a></p>
+<p><a class="button" href="editor.html?lesson=07_ex">② 制作を始める（Python・ログイン不要）</a></p>
+<h4>シミュレーションで調べる</h4>
+<ol>
+<li>60回・600回・6000回をそれぞれ実行し、各目の度数と相対度数を記録する。</li>
+<li>同じ試行回数で3回ずつ実行し、結果のばらつきを比べる。</li>
+<li>試行回数を増やすと理論上の確率（1/6）にどのように近づく傾向があるか考える。</li>
+</ol>
+<p>実行ボタンを押すたびに新しい実験を行う。試行回数を増やしても必ず理論値に近づくとは限らない。</p>
+<h4>基本コード</h4>
+<p>HTMLは画面の構造、CSSは見た目、Pythonは乱数と集計を担当する。各ボタンで基本コードを確認できる。</p>
+<div class="controls" aria-label="コードの選択">
+<button type="button" data-file="python.html" aria-pressed="false">HTML</button>
+<button type="button" data-file="python.css" aria-pressed="false">CSS</button>
+<button type="button" data-file="model.py" aria-pressed="false">Python</button>
+</div>
+<div id="codePanel" hidden>
+<div class="code-heading"><h4 id="fileName"></h4><span id="lineCount"></span></div>
+<pre tabindex="0"><code id="codeArea"></code></pre>
+<button type="button" id="copyButton" class="button" disabled>コードをコピー</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+
+<h4>基本課題</h4>
+<ol>
+<li>HTML：試行回数の選択肢に12000回を追加する。</li>
+<li>CSS：背景色や棒グラフの色を16進数で変更する。</li>
+<li>Python：<code>initial_trials</code> の値を60から600に変更する。実行後、600回で集計されることを確認する。</li>
+</ol>
+<p>実行して結果を確認してから発展課題に進む。</p>
+<h4>発展課題</h4>
+<p>Python：<code>sides</code> を6から8または10に変更する。目の数、集計、グラフ、理論上の確率が変わることを確認する。なぜ一つの数値を変えるだけで対応できるのか考える。</p>
+<p>ヒント：<code>random.randint(1, sides)</code> は1から面数までの整数をランダムに生成する。<code>counts[dice - 1] += 1</code> で各目の度数を1ずつ増やす。</p>
+<h4>記録</h4>
+<p>Python版は試作段階のため、提出ZIPと自動評価は未対応。結果と考察を授業プリントに記録し、必要に応じてコードをファイル保存する。</p>
+<details><summary>従来のJavaScript版（予備）</summary>
+<p><a class="button" href="editor.html?lesson=07_ex&amp;mode=js">従来の制作室・提出</a></p>
+<p><a href="07_ex/files.zip" download="files.zip">従来のJS教材ZIP</a></p>
+</details>
+</section>
