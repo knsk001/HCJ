@@ -33,7 +33,7 @@
     for(const el of document.head.querySelectorAll('link[rel="stylesheet"],style'))if(el!==css)el.remove();
     document.title=view.title;
     document.body.replaceChildren(...Array.from(view.body.children));
-    await loadScript("python_editor/app.js?v=1");
+    await loadScript("python_editor/app.js?v=3");
     document.body.hidden=false;
   }catch(e){
     const message=document.createElement("p");
