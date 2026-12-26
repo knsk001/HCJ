@@ -11,6 +11,15 @@ async function openLesson(folder, button) {
     const html=await r.text();
     if(current!==version)return;
     lessonPanel.innerHTML=html;
+    // 見本のみ共通の閲覧画面で開く。基本コード・ZIP・制作室は変更しない。
+    for (const a of lessonPanel.querySelectorAll('a[href]:not([download])')) {
+      const path = a.getAttribute('href');
+      if ([folder+'/', './'+folder+'/', folder+'/index.html', './'+folder+'/index.html'].includes(path)) {
+        a.setAttribute('href', 'sample.html?lesson='+encodeURIComponent(folder));
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+      }
+    }
     bindCode(folder);
   } catch(e) {if(current===version)lessonPanel.textContent='教材を読み込めませんでした。';}
 }
@@ -70,7 +79,16 @@ copy.addEventListener('click', async () => {
  const r=await fetch('lessons.json',{cache:'no-cache'});if(!r.ok)throw Error();
  const lessons=await r.json();
  for(const [i,l] of lessons.entries()) {
-  const b=document.createElement('button');b.textContent='第'+(i+1)+'回';b.setAttribute('aria-label',b.textContent+' '+l.title);b.setAttribute('aria-pressed','false');b.onclick=()=>openLesson(l.folder,b);nav.append(b);
+  const b=document.createElement('button');b.textContent='第'+(i+1)+'回';b.setAttribute('aria-label',b.textContent+' '+l.title);b.setAttribute('aria-pressed','false');
+  b.dataset.lesson=l.folder;
+  b.onclick=()=>{
+   const url=new URL(location.href);url.searchParams.set('lesson',l.folder);
+   history.replaceState(null,'',url);
+   openLesson(l.folder,b);
+  };
+  nav.append(b);
  }
- if(nav.firstElementChild)nav.firstElementChild.click();
+ const requested=new URLSearchParams(location.search).get('lesson');
+ const selected=Array.from(nav.children).find(b=>b.dataset.lesson===requested);
+ (selected||nav.firstElementChild)?.click();
 }catch(e){lessonPanel.textContent='教材一覧を読み込めませんでした。';}})();
