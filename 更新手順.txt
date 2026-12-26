@@ -1,0 +1,32 @@
+HCJ 第6回 Python共通制作室（試作版）
+
+【対象】
+第1～5回・第7～8回は従来のJavaScript制作室を使用。
+第6回のみ、教材画面と制作室にHTML・CSS・Pythonのタブを表示する。
+Pythonの計算をブラウザのPyodideで実行し、HTML/CSSの編集結果も同じ制作室で確認する。
+第6回の従来のJS版（見本・提出ZIP・自動評価用）は残している。
+
+【更新】
+第7回・第8回の追加済みのHCJを前提とする。
+未追加の場合は先にこれまでの第7回・第8回の追加ZIPを適用してください。
+1. このZIPを解凍する。
+2. editor.html、editor-router.js、lessons.json、06_exフォルダ、
+   python_editorフォルダをHCJの同じ階層にアップロードする。
+   06_exはフォルダを削除せず、既存ファイルに重ねて追加／更新する。
+3. GitHub Pagesの更新を待ち、教材一覧を再読み込みする。
+   既存の01_ex～05_ex、07_ex、08_exやteacher、editor.js、editor.cssは変更しない。
+   ZIP内の更新手順.txtはアップロード不要。
+
+【確認】
+https://knsk001.github.io/HCJ/
+第6回 → 制作を始める → HTML・CSS・Python（Pythonタブが最初に表示される）→ 実行
+初回は通信が必要。月・初速度3 m/s の高さは約2.78 m。
+initial_speed を4に変更 → 実行 → 約4.94 m。
+第5回・第7回の制作室には従来のJavaScriptタブが表示される。
+第6回のJS版は「従来のJavaScript版へ」から利用できる。
+Python版の提出ZIP、自動評価は未対応。授業プリントに記録し、必要に応じて各ファイルを保存する。
+
+【注意】
+初回に外部CDNからPyodide（0.27.7）を取得するため、学校のネットワークでCDNが制限されている場合は起動できない。
+Pythonの計算と画面のメッセージ処理はテスト済み。実ブラウザでのWebAssembly起動・iPadでの操作は未確認。
+HTMLは安全のため一部の要素・属性に限定。Pythonに個人情報を入力しないこと。

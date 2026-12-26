@@ -27,11 +27,17 @@
   {
     "folder": "06_ex",
     "title": "宇宙ジャンプシミュレーター",
-    "hint": "HTML：説明文に予想を追加。CSS：16進数の色を変更。JS：initialSpeedを4に変更。発展：placesに天体名と重力加速度を追加。"
+    "hint": "HTML：説明文に予想を追加。CSS：16進数の色を変更。JS：initialSpeedを4に変更。発展：placesに天体名と重力加速度を追加。",
+    "language": "python"
   },
   {
     "folder": "07_ex",
     "title": "サイコロシミュレーター",
     "hint": "HTML：12000回を追加。CSS：16進数の色を変更。JS：initialTrialsを600に変更。発展：sidesを8または10に変更。"
+  },
+  {
+    "folder": "08_ex",
+    "title": "誕生日の一致シミュレーター",
+    "hint": "HTML：23人を追加。CSS：16進数の色を変更。JS：initialTrialsを1000に変更。発展：理論上の確率を計算して表示。"
   }
 ]
