@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HCJ Python制作室 | 宇宙ジャンプ</title>
+
+
+</head>
+<body>
+<header>
+  <a href="index.html">← HCJ 教材一覧</a>
+  <h1>情報Ⅰ Webアプリ制作室</h1>
+  <p>第6回　宇宙ジャンプシミュレーター（試作版）</p>
+<p><a href="editor.html?lesson=06_ex&amp;mode=js">従来のJavaScript版へ</a></p>
+</header>
+<main>
+  <p class="intro">Pythonの数値や計算式を変更し、実行結果を比べよう。</p>
+  <div class="layout">
+    <section class="editor-panel">
+      <div class="tools" id="tabs" aria-label="編集するコード">
+        <button type="button" data-tab="html" aria-pressed="false">HTML</button>
+        <button type="button" data-tab="css" aria-pressed="false">CSS</button>
+        <button type="button" data-tab="python" aria-pressed="true">Python</button>
+      </div>
+      <p id="filename" class="filename">model.py</p>
+      <div class="tools">
+        <button id="reset" type="button">初期化</button>
+        <button id="save" type="button">ファイル保存</button>
+        <button id="smaller" type="button" aria-label="文字を小さくする">A−</button>
+        <button id="larger" type="button" aria-label="文字を大きくする">A＋</button>
+      </div>
+      <div class="edit">
+        <pre id="lines" aria-hidden="true">1</pre>
+        <textarea id="code" aria-label="コード編集" autocapitalize="off" autocomplete="off" spellcheck="false" autocorrect="off" wrap="off" disabled></textarea>
+      </div>
+      <div class="symbols" aria-label="入力補助">
+        <button type="button" data-insert="    ">字下げ</button>
+        <button type="button" data-insert="&lt;">&lt;</button>
+        <button type="button" data-insert="&gt;">&gt;</button>
+        <button type="button" data-insert="#">#</button>
+        <button type="button" data-insert=";">;</button>
+        <button type="button" data-insert=":">:</button>
+        <button type="button" data-insert="(&#41;">()</button>
+        <button type="button" data-insert="{&#125;">{}</button>
+        <button type="button" data-insert="&quot;">"</button>
+        <button type="button" data-insert=",">,</button>
+        <button type="button" data-insert="**">**</button>
+        <button type="button" data-insert="/">/</button>
+        <button type="button" data-insert="=">=</button>
+      </div>
+      <div class="run-tools">
+        <button class="primary" id="run" type="button" disabled>実行</button>
+        <button id="stop" type="button" disabled>停止</button>
+      </div>
+      <p id="status" role="status" aria-live="polite">コードを読み込んでいます…</p>
+      <pre id="output" aria-label="Pythonの出力とエラー" hidden></pre>
+      <details>
+        <summary>編集課題のヒント</summary>
+        <ol>
+          <li>初速度をそろえて地球・月・火星の高さを比べる。</li>
+          <li>initial_speed を 3 から 4 に変更する。</li>
+          <li>places に、調べた天体名と重力加速度を1行追加する。</li>
+        </ol>
+        <p>変更したら「実行」を押してください。</p>
+      </details>
+    </section>
+
+    <section class="preview-panel">
+      <h2>実行結果</h2>
+      <iframe id="preview" title="宇宙ジャンプシミュレーター" sandbox="allow-scripts"></iframe>
+      <p class="note">HTML・CSSは表示、Pythonは計算を担当します。</p>
+    </section>
+  </div>
+  <p class="note">試作版：初回のPython起動にはインターネット接続が必要です。個人情報は入力しないでください。提出ZIP・自動評価は未対応です。コードは端末内に自動保存します（ブラウザの設定によっては保存されない場合があります）。ファイル保存や授業プリントで記録してください。</p>
+</main>
+</body>
+</html>

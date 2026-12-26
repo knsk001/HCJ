@@ -1,0 +1,233 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const code=$("code"), lines=$("lines"), preview=$("preview");
+const names={html:"python.html",css:"python.css",python:"model.py"};
+let base=null, data={}, tab="python", workerSource="", previewSource="", font=16, frame=null, ready=false,busy=false;
+let pending=null,timer=0,nextId=0,appliedCode=null,config=null,result=null,dirty=true;
+let previewReady=false,previewError="";
+const storageKey="HCJ-python-06-v1";
+function persist(){
+  try{localStorage.setItem(storageKey,JSON.stringify(data));}catch{}
+}
+function status(message,kind=""){
+  $("status").textContent=message;$("status").dataset.kind=kind;
+}
+function output(message){
+  $("output").textContent=String(message||"").slice(0,4500);$("output").hidden=!$("output").textContent;
+}
+function lineNumbers(){
+  lines.textContent=Array.from({length:code.value.split("\n").length},(_,i)=>i+1).join("\n");lines.scrollTop=code.scrollTop;
+}
+function showTab(){
+  code.value=data[tab]||"";$("filename").textContent=names[tab];
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)));
+  lineNumbers();
+}
+function canCalculate(){return ready&&!busy&&!dirty&&!!config&&data.python===appliedCode&&!!result;}
+function updatePreview(){
+  if(previewReady)preview.contentWindow.postMessage({type:"preview-state",config,result,enabled:canCalculate()},"*");
+}
+function syncControls(){
+  const canEdit=!!base&&!busy;
+  for(const id of ["code","run","reset","save"])$(id).disabled=!canEdit;
+  $("stop").disabled=!busy;
+  document.querySelectorAll("[data-tab],[data-insert]").forEach(b=>b.disabled=!canEdit);
+  updatePreview();
+}
+function clearResult(clearPlaces=false){
+  result=null;if(clearPlaces)config=null;updatePreview();
+}
+function edited(){
+  if(!base||busy)return;
+  data[tab]=code.value;persist();dirty=true;clearResult();
+  status("変更したコードを実行してください。");output("");lineNumbers();syncControls();
+}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;showTab();});
+code.addEventListener("input",edited);code.addEventListener("scroll",lineNumbers);
+code.addEventListener("keydown",e=>{
+  if(e.key==="Tab"){e.preventDefault();code.setRangeText("    ",code.selectionStart,code.selectionEnd,"end");edited();}
+});
+document.querySelectorAll("[data-insert]").forEach(b=>{
+  b.addEventListener("pointerdown",e=>e.preventDefault());
+  b.onclick=()=>{code.setRangeText(b.dataset.insert,code.selectionStart,code.selectionEnd,"end");code.focus();edited();};
+});
+function changeFont(n){
+  font=Math.max(12,Math.min(24,font+n));
+  for(const el of [code,lines]){el.style.fontSize=font+"px";el.style.lineHeight=font+8+"px";}
+  lineNumbers();
+}
+$("smaller").onclick=()=>changeFont(-2);$("larger").onclick=()=>changeFont(2);
+$("save").onclick=()=>{
+  const url=URL.createObjectURL(new Blob([data[tab]],{type:"text/plain;charset=utf-8"}));
+  const a=document.createElement("a");a.href=url;a.download=names[tab];a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);status("ファイルのダウンロードを開始しました。");
+};
+$("reset").onclick=()=>{
+  if(!confirm("現在のタブのコードを配布時の状態に戻しますか？"))return;
+  data[tab]=base[tab];showTab();edited();
+};
+// Build a preview from a conservative HTML subset. No student scripts, URLs,
+// navigation, form submission or external resources are admitted.
+function sanitizedBody(source){
+  const template=document.createElement("template");
+  const body=source.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i);
+  template.innerHTML=body?body[1]:source;
+  const allowed=new Set("main section article div p h1 h2 h3 h4 h5 h6 strong b em i span small label select option input button ul ol li dl dt dd table thead tbody tr th td br hr code pre details summary".split(" "));
+  const attrs=new Set("id class for type min max step value selected disabled aria-label title".split(" "));
+  for(const el of Array.from(template.content.querySelectorAll("*"))){
+    if(!allowed.has(el.localName)||el.namespaceURI!=="http://www.w3.org/1999/xhtml"){el.remove();continue;}
+    for(const a of Array.from(el.attributes))if(!attrs.has(a.name))el.removeAttribute(a.name);
+    if(el.localName==="input"&&el.getAttribute("type")!=="range")el.remove();
+  }
+  return template.innerHTML;
+}
+function renderPreview(){
+  if(data.html.length>32000||data.css.length>32000)throw Error("HTMLまたはCSSが長すぎます。");
+  previewReady=false;previewError="";
+  const nonce=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,"0")).join("");
+  const csp="default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'";
+  const css=data.css.replace(/<\/style/gi,"<\\/style");
+  const script="const HCJ_OWNER_ORIGIN="+JSON.stringify(location.origin)+";\n"+previewSource.replace(/<\/script/gi,"<\\/script");
+  preview.srcdoc='<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="'+csp+'"><style>'+css+'</style></head><body>'+sanitizedBody(data.html)+'<script nonce="'+nonce+'">'+script+'<\/script></body></html>';
+}
+window.addEventListener("message",e=>{
+  if(e.source!==preview.contentWindow||e.origin!=="null"||!e.data)return;
+  const m=e.data;
+  if(m.type==="preview-ready"){previewReady=true;updatePreview();}
+  if(m.type==="preview-error"){
+    previewError=String(m.message||"HTMLの構造を確認してください。").slice(0,300);status(previewError,"error");
+  }
+  if(m.type==="preview-calculate"&&canCalculate()&&config.places.some(p=>p[0]===m.name)&&typeof m.speed==="number"&&Number.isFinite(m.speed)&&m.speed>=1&&m.speed<=5){
+    request("calculate",{name:m.name,speed:m.speed});
+  }
+});
+// The worker lives inside an iframe with an opaque origin, NOT the HCJ origin.
+// Its inherited CSP permits the pinned Python runtime's files but no HCJ requests.
+function frameHTML(source){
+  const safeSource=JSON.stringify(source).replace(/</g,"\\u003c");
+  const origin=JSON.stringify(location.origin).replace(/</g,"\\u003c");
+  const script=`
+    "use strict";
+    const ownerOrigin=${origin};
+    const send=m=>parent.postMessage(m,ownerOrigin);
+    let worker=null,url=null;
+    try{
+      url=URL.createObjectURL(new Blob([${safeSource}],{type:"text/javascript"}));
+      worker=new Worker(url,{type:"module"});
+      worker.onmessage=e=>{const m=e.data;if(m&&["ready","result","error","fatal"].includes(m.type))send(m);};
+      worker.onerror=e=>{send({type:"fatal",message:"Python実行環境の読み込みができません。ネットワークやブラウザの設定を確認してください。"});e.preventDefault();};
+      self.addEventListener("message",e=>{
+        if(e.source!==parent||e.origin!==ownerOrigin||!e.data)return;
+        if(e.data.type==="shutdown"){
+          worker.terminate();URL.revokeObjectURL(url);return;
+        }
+        if(["apply","calculate"].includes(e.data.type))worker.postMessage(e.data);
+      });
+    }catch(e){send({type:"fatal",message:"隔離されたPython実行環境を作成できませんでした："+String(e.message||e).slice(0,300)});}
+    self.addEventListener("pagehide",()=>{if(worker)worker.terminate();if(url)URL.revokeObjectURL(url);});
+  `;
+  const csp="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.27.7/full/; object-src 'none'; base-uri 'none'; form-action 'none'";
+  return '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="'+csp+'"></head><body><script>'+script+'<\/script></body></html>';
+}
+function startFrame(){
+  frame=document.createElement("iframe");
+  frame.setAttribute("sandbox","allow-scripts");
+  frame.setAttribute("aria-hidden","true");
+  frame.title="隔離されたPython実行環境";
+  frame.hidden=true;
+  frame.srcdoc=frameHTML(workerSource);
+  document.body.append(frame);
+}
+function dispose(){
+  clearTimeout(timer);
+  if(frame){
+    try{frame.contentWindow.postMessage({type:"shutdown"},"*");}catch{}
+    frame.remove();
+  }
+  frame=null;ready=false;busy=false;pending=null;appliedCode=null;config=null;dirty=true;
+  clearResult(true);syncControls();
+}
+function fail(message){
+  dispose();
+  status(message,"error");
+}
+function sendPending(){
+  clearTimeout(timer);
+  if(!frame||!pending||!ready)return;
+  status(pending.type==="apply"?"Pythonコードを実行中…":"Pythonで計算中…");
+  timer=setTimeout(()=>fail("実行を停止しました（10秒を超過）。コードを確認して、もう一度実行してください。"),10000);
+  frame.contentWindow.postMessage(pending,"*");
+}
+function request(type,fields){
+  if(busy)return;
+  pending={type,id:++nextId,...fields};
+  busy=true;output("");syncControls();
+  if(type==="apply"){
+    appliedCode=null;
+    clearResult();
+  }
+  if(ready){sendPending();return;}
+  status("Pythonを起動しています。初回は時間がかかる場合があります…");
+  try{
+    startFrame();
+    timer=setTimeout(()=>fail("Pythonの起動に時間がかかりすぎました。通信環境を確認して再実行してください。"),90000);
+  }catch(e){fail("Pythonを起動できません："+e.message);}
+}
+function validConfig(c){
+  return c&&Array.isArray(c.places)&&c.places.length>0&&c.places.length<=30&&c.places.every(p=>Array.isArray(p)&&p.length===2&&typeof p[0]==="string"&&p[0].length<=40&&typeof p[1]==="number"&&Number.isFinite(p[1])&&p[1]>0&&p[1]<=1000)&&
+    new Set(c.places.map(p=>p[0])).size===c.places.length&&typeof c.initial_speed==="number"&&Number.isFinite(c.initial_speed)&&c.initial_speed>=1&&c.initial_speed<=5;
+}
+function validResult(r,c){
+  return r&&c&&c.places.some(p=>p[0]===r.name&&p[1]===r.gravity)&&typeof r.speed==="number"&&r.speed>=1&&r.speed<=5&&
+    [r.earth,r.jump,r.ratio].every(x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=1000000)&&r.earth>0;
+}
+window.addEventListener("message",e=>{
+  if(!frame||e.source!==frame.contentWindow||e.origin!=="null")return;
+  const m=e.data;if(!m||typeof m.type!=="string")return;
+  if(m.type==="fatal"){fail(typeof m.message==="string"?m.message.slice(0,500):"Python実行環境のエラー");return;}
+  if(m.type==="ready"&&!ready&&pending){ready=true;sendPending();return;}
+  if(!pending||m.id!==pending.id||!["result","error"].includes(m.type))return;
+  clearTimeout(timer);
+  const job=pending;pending=null;busy=false;
+  if(m.type==="error"){
+    appliedCode=null;clearResult();
+    output((typeof m.output==="string"?m.output+"\n":"")+(typeof m.message==="string"?m.message:"実行エラー"));
+    status("Pythonのエラー：コードを確認してください。","error");
+    syncControls();return;
+  }
+  if(job.type==="apply"){
+    if(!validConfig(m.config)||!validResult(m.result,m.config)){fail("Pythonから不正な計算結果が返されました。");return;}
+    config=m.config;appliedCode=job.code;
+    dirty=false;
+  }else if(!validResult(m.result,config)||m.result.name!==job.name||Math.abs(m.result.speed-job.speed)>1e-9){
+    fail("Pythonから不正な計算結果が返されました。");return;
+  }
+  result=m.result;
+  output(typeof m.output==="string"?m.output:"");
+  status(previewError||"Pythonで計算しました。",previewError?"error":"");
+  syncControls();
+});
+
+$("run").onclick=()=>{
+  try{renderPreview();request("apply",{code:data.python});}catch(e){status(e.message,"error");}
+};
+$("stop").onclick=()=>{dispose();status("停止しました。コードは残っています。再実行できます。");};
+window.addEventListener("pagehide",()=>{if(frame)dispose();});
+syncControls();
+(async()=>{
+  try{
+    if(location.origin==="null")throw Error("GitHub PagesなどのWebサーバー上で開いてください。");
+    const paths=Object.values(names).map(n=>"06_ex/"+n).concat(["python_editor/python-worker.js","python_editor/preview.js"]);
+    const responses=await Promise.all(paths.map(p=>fetch(p,{cache:"no-cache"})));
+    if(responses.some(r=>!r.ok))throw Error("必要なファイルを読み込めませんでした。");
+    const [html,css,python,worker,previewJS]=await Promise.all(responses.map(r=>r.text()));
+    workerSource=worker;previewSource=previewJS;base={html,css,python};data={...base};
+    try{
+      const saved=JSON.parse(localStorage.getItem(storageKey)||"null");
+      for(const k of Object.keys(names))if(typeof saved?.[k]==="string"&&saved[k].length<=32000)data[k]=saved[k];
+    }catch{}
+    showTab();renderPreview();
+    status("「実行」を押してPythonを起動してください。");
+  }catch(e){status("読み込み失敗："+e.message,"error");}
+  syncControls();
+})();
