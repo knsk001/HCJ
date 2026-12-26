@@ -2,8 +2,8 @@
 <section>
 <h3>第7回　サイコロシミュレーター</h3>
 <p>偶然の要素を含む確率的モデルでは、同じ条件でも結果が変わる場合がある。今回は乱数を用いて公平なサイコロを再現し、試行回数と相対度数の関係を調べる。</p>
-<a class="button" href="07_ex/">見本を開く</a>
-<p><a class="button" href="editor.html?lesson=07_ex">制作を始める（ログイン不要）</a></p>
+<p><a class="button" href="07_ex/">① シミュレーションを始める（完成版）</a></p>
+<p><a class="button" href="editor.html?lesson=07_ex">② 制作を始める（Python・ログイン不要）</a></p>
 <h4>シミュレーションで調べる</h4>
 <ol>
 <li>60回・600回・6000回をそれぞれ実行し、各目の度数と相対度数を記録する。</li>
@@ -11,14 +11,12 @@
 <li>試行回数を増やすと理論上の確率（1/6）にどのように近づく傾向があるか考える。</li>
 </ol>
 <p>実行ボタンを押すたびに新しい実験を行う。試行回数を増やしても必ず理論値に近づくとは限らない。</p>
-<h4>基本コードを取得する</h4>
-<a class="button zip-button" href="07_ex/files.zip" download="files.zip">教材一括ダウンロード（ZIP）</a>
-<p class="zip-help">HTML・CSS・JavaScriptの3ファイル入り。iPadでは「ファイル」アプリでZIPをタップして解凍してください。外部エディタで編集する場合に利用できます。</p>
-<p>ファイルを選ぶとコードを表示できます。</p>
+<h4>基本コード</h4>
+<p>HTMLは画面の構造、CSSは見た目、Pythonは乱数と集計を担当する。各ボタンで基本コードを確認できる。</p>
 <div class="controls" aria-label="コードの選択">
-<button type="button" data-file="index.html" aria-pressed="false">HTML</button>
-<button type="button" data-file="style.css" aria-pressed="false">CSS</button>
-<button type="button" data-file="script.js" aria-pressed="false">JavaScript</button>
+<button type="button" data-file="python.html" aria-pressed="false">HTML</button>
+<button type="button" data-file="python.css" aria-pressed="false">CSS</button>
+<button type="button" data-file="model.py" aria-pressed="false">Python</button>
 </div>
 <div id="codePanel" hidden>
 <div class="code-heading"><h4 id="fileName"></h4><span id="lineCount"></span></div>
@@ -26,21 +24,21 @@
 <button type="button" id="copyButton" class="button" disabled>コードをコピー</button>
 </div>
 <p id="status" role="status" aria-live="polite"></p>
-<details><summary>ファイルをダウンロード</summary>
-<a href="07_ex/index.html" download="index.html">HTML</a>
-<a href="07_ex/style.css" download="style.css">CSS</a>
-<a href="07_ex/script.js" download="script.js">JS</a>
-</details>
+
 <h4>基本課題</h4>
 <ol>
 <li>HTML：試行回数の選択肢に12000回を追加する。</li>
 <li>CSS：背景色や棒グラフの色を16進数で変更する。</li>
-<li>JavaScript：<code>initialTrials</code> の値を60から600に変更する。実行後、600回で集計されることを確認する。</li>
+<li>Python：<code>initial_trials</code> の値を60から600に変更する。実行後、600回で集計されることを確認する。</li>
 </ol>
-<p>実行して確認し、基本課題の完成を記録してから発展課題に進む。</p>
+<p>実行して結果を確認してから発展課題に進む。</p>
 <h4>発展課題</h4>
-<p>JavaScript：<code>sides</code> を6から8または10に変更する。目の数、集計、グラフ、理論上の確率が変わることを確認する。なぜ一つの数値を変えるだけで対応できるのか考える。</p>
-<p>ヒント：<code>Math.floor(Math.random() * sides) + 1</code> は、0以上1未満の乱数を1から面数までの整数に変換する。</p>
-<h4>提出</h4>
-<p>理解したこと、変更内容、実験結果から分かったことを振り返りに入力し、提出ZIPを先生指定の方法で提出する。</p>
+<p>Python：<code>sides</code> を6から8または10に変更する。目の数、集計、グラフ、理論上の確率が変わることを確認する。なぜ一つの数値を変えるだけで対応できるのか考える。</p>
+<p>ヒント：<code>random.randint(1, sides)</code> は1から面数までの整数をランダムに生成する。<code>counts[dice - 1] += 1</code> で各目の度数を1ずつ増やす。</p>
+<h4>記録</h4>
+<p>Python版は試作段階のため、提出ZIPと自動評価は未対応。結果と考察を授業プリントに記録し、必要に応じてコードをファイル保存する。</p>
+<details><summary>従来のJavaScript版（予備）</summary>
+<p><a class="button" href="editor.html?lesson=07_ex&amp;mode=js">従来の制作室・提出</a></p>
+<p><a href="07_ex/files.zip" download="files.zip">従来のJS教材ZIP</a></p>
+</details>
 </section>
