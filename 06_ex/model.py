@@ -8,9 +8,22 @@ places = {
     "木星": 24.79
 }
 
-# 最初に表示する初速度（m/s）
+# 最初に表示する天体と初速度（m/s）
+initial_place = "月"
 initial_speed = 3
 
-# ジャンプの高さ（m）を求める
+# ジャンプの高さ（m）を求める関数
 def height(v, g):
     return v ** 2 / (2 * g)
+
+
+# シミュレーションを行う関数
+def simulate(place, v):
+    g = places[place]
+    earth = height(v, 9.81)
+    jump = height(v, g)
+    ratio = jump / earth
+    return earth, jump, ratio
+
+# 最初の条件でシミュレーションを実行
+earth, jump, ratio = simulate(initial_place, initial_speed)
