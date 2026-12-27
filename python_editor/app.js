@@ -2,10 +2,14 @@
 const $=id=>document.getElementById(id);
 const code=$("code"), lines=$("lines"), preview=$("preview");
 const names={html:"python.html",css:"python.css",python:"model.py"};
+const lesson=new URLSearchParams(location.search).get("lesson")==="07_ex"?"07_ex":"06_ex";
+const isDice=lesson==="07_ex";
+const workerFile=isDice?"dice-worker.js":"python-worker.js";
+const previewFile=isDice?"dice-preview.js":"preview.js";
 let base=null, data={}, tab="python", workerSource="", previewSource="", font=16, frame=null, ready=false,busy=false;
 let pending=null,timer=0,nextId=0,appliedCode=null,config=null,result=null,dirty=true;
 let previewReady=false,previewError="";
-const storageKey="HCJ-python-06-v2";
+const storageKey=isDice?"HCJ-python-07-v1":"HCJ-python-06-v2";
 const oldStorageKey="HCJ-python-06-v1";
 function persist(){
   try{localStorage.setItem(storageKey,JSON.stringify(data));}catch{}
@@ -24,7 +28,7 @@ function showTab(){
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)));
   lineNumbers();
 }
-function canCalculate(){return ready&&!busy&&!dirty&&!!config&&data.python===appliedCode&&!!result;}
+function canCalculate(){return ready&&!busy&&!dirty&&!!config&&data.python===appliedCode&&(isDice||!!result);}
 function updatePreview(){
   if(previewReady)preview.contentWindow.postMessage({type:"preview-state",config,result,enabled:canCalculate()},"*");
 }
@@ -74,7 +78,7 @@ function sanitizedBody(source){
   const body=source.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i);
   template.innerHTML=body?body[1]:source;
   const allowed=new Set("main section article div p h1 h2 h3 h4 h5 h6 strong b em i span small label select option input button ul ol li dl dt dd table thead tbody tr th td br hr code pre details summary".split(" "));
-  const attrs=new Set("id class for type min max step value selected disabled aria-label title".split(" "));
+  const attrs=new Set("id class for type min max step value selected disabled aria-label title scope".split(" "));
   for(const el of Array.from(template.content.querySelectorAll("*"))){
     if(!allowed.has(el.localName)||el.namespaceURI!=="http://www.w3.org/1999/xhtml"){el.remove();continue;}
     for(const a of Array.from(el.attributes))if(!attrs.has(a.name))el.removeAttribute(a.name);
@@ -98,8 +102,15 @@ window.addEventListener("message",e=>{
   if(m.type==="preview-error"){
     previewError=String(m.message||"HTMLの構造を確認してください。").slice(0,300);status(previewError,"error");
   }
-  if(m.type==="preview-calculate"&&canCalculate()&&config.places.some(p=>p[0]===m.name)&&typeof m.speed==="number"&&Number.isFinite(m.speed)&&m.speed>=1&&m.speed<=5){
-    request("calculate",{name:m.name,speed:m.speed});
+  if(m.type==="preview-reset"&&isDice&&canCalculate()){
+    clearResult();output("");status("実験結果をリセットしました。");return;
+  }
+  if(m.type==="preview-calculate"&&canCalculate()){
+    if(isDice){
+      if(validTrials(m.trials))request("calculate",{trials:m.trials});
+    }else if(config.places.some(p=>p[0]===m.name)&&typeof m.speed==="number"&&Number.isFinite(m.speed)&&m.speed>=1&&m.speed<=5){
+      request("calculate",{name:m.name,speed:m.speed});
+    }
   }
 });
 // The worker lives inside an iframe with an opaque origin, NOT the HCJ origin.
@@ -174,11 +185,19 @@ function request(type,fields){
     timer=setTimeout(()=>fail("Pythonの起動に時間がかかりすぎました。通信環境を確認して再実行してください。"),90000);
   }catch(e){fail("Pythonを起動できません："+e.message);}
 }
+function validTrials(n){return Number.isInteger(n)&&n>=1&&n<=120000;}
 function validConfig(c){
+  if(isDice)return !!c&&Number.isInteger(c.sides)&&c.sides>=2&&c.sides<=30&&validTrials(c.initial_trials);
   return c&&Array.isArray(c.places)&&c.places.length>0&&c.places.length<=30&&c.places.every(p=>Array.isArray(p)&&p.length===2&&typeof p[0]==="string"&&p[0].length<=40&&typeof p[1]==="number"&&Number.isFinite(p[1])&&p[1]>0&&p[1]<=1000)&&
     new Set(c.places.map(p=>p[0])).size===c.places.length&&typeof c.initial_place==="string"&&c.places.some(p=>p[0]===c.initial_place)&&typeof c.initial_speed==="number"&&Number.isFinite(c.initial_speed)&&c.initial_speed>=1&&c.initial_speed<=5;
 }
 function validResult(r,c){
+  if(isDice){
+    return !!r&&!!c&&r.sides===c.sides&&validTrials(r.trials)&&
+      Array.isArray(r.counts)&&r.counts.length===c.sides&&r.counts.every(x=>Number.isInteger(x)&&x>=0&&x<=r.trials)&&r.counts.reduce((a,b)=>a+b,0)===r.trials&&
+      Array.isArray(r.rates)&&r.rates.length===c.sides&&r.rates.every(x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=100)&&
+      typeof r.theory==="number"&&Number.isFinite(r.theory)&&r.theory>=0&&r.theory<=100;
+  }
   return r&&c&&c.places.some(p=>p[0]===r.name&&p[1]===r.gravity)&&typeof r.speed==="number"&&r.speed>=1&&r.speed<=5&&
     [r.earth,r.jump,r.ratio].every(x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=1000000)&&r.earth>0;
 }
@@ -198,10 +217,10 @@ window.addEventListener("message",e=>{
     syncControls();return;
   }
   if(job.type==="apply"){
-    if(!validConfig(m.config)||!validResult(m.result,m.config)){fail("Pythonから不正な計算結果が返されました。");return;}
+    if(!validConfig(m.config)||!validResult(m.result,m.config)||(isDice&&m.result.trials!==m.config.initial_trials)){fail("Pythonから不正な計算結果が返されました。");return;}
     config=m.config;appliedCode=job.code;
     dirty=false;
-  }else if(!validResult(m.result,config)||m.result.name!==job.name||Math.abs(m.result.speed-job.speed)>1e-9){
+  }else if(!validResult(m.result,config)||(isDice?m.result.trials!==job.trials:(m.result.name!==job.name||Math.abs(m.result.speed-job.speed)>1e-9))){
     fail("Pythonから不正な計算結果が返されました。");return;
   }
   result=m.result;
@@ -219,7 +238,7 @@ syncControls();
 (async()=>{
   try{
     if(location.origin==="null")throw Error("GitHub PagesなどのWebサーバー上で開いてください。");
-    const paths=Object.values(names).map(n=>"06_ex/"+n).concat(["python_editor/python-worker.js","python_editor/preview.js"]);
+    const paths=Object.values(names).map(n=>lesson+"/"+n).concat(["python_editor/"+workerFile,"python_editor/"+previewFile]);
     const responses=await Promise.all(paths.map(p=>fetch(p,{cache:"no-cache"})));
     if(responses.some(r=>!r.ok))throw Error("必要なファイルを読み込めませんでした。");
     const [html,css,python,worker,previewJS]=await Promise.all(responses.map(r=>r.text()));
@@ -229,7 +248,7 @@ syncControls();
       const saved=JSON.parse(localStorage.getItem(storageKey)||"null");
       if(saved){
         for(const k of Object.keys(names))if(typeof saved[k]==="string"&&saved[k].length<=32000)data[k]=saved[k];
-      }else{
+      }else if(!isDice){
         const old=JSON.parse(localStorage.getItem(oldStorageKey)||"null");
         if(old){
           for(const k of ["html","css"])if(typeof old[k]==="string"&&old[k].length<=32000)data[k]=old[k];
