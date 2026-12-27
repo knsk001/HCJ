@@ -1,7 +1,42 @@
-# HCJ — 情報Ⅰ Webアプリ教材
+# HCJ — 情報Ⅰ Webアプリ教材（整理版）
 
-## 公開方法
-ZIPを解凍し、HCJフォルダの中身（index.html、style.css、01_profile、README.md）をリポジトリ HCJ のルートへアップロードする。Settings → Pages → Deploy from a branch → main → / (root) → Save。
+## フォルダ構成
+
+- `index.html`：教材一覧（今までと同じ公開URL）
+- `sample.html`：完成見本の入口（教材に戻るボタン共通）
+- `editor.html`：制作室の入口（JavaScript / Python を自動選択）
+- `lessons.json`：教材の一覧・言語・ヒント
+- `01_ex` ～ `07_ex`：各回の教材
+- `system/`：生徒用の共通機能（普段は変更しない）
+  - `system/python/`：第6・7回で共通のPython制作室
+- `teacher/`：先生用採点・名簿管理（従来のまま）
+
+教材ごとの基本ファイルは `index.html`（見本とHTML）、`style.css`、`script.js`（完成見本と従来のJS制作室）、`lesson.html`（授業内容）、`rubric.json`（JS採点）、`files.zip`（JS基本コード配布）です。Python教材はこれに `model.py` を加えます。Python制作室では共通HTMLから完成版のscript.js読込行だけを除いて表示し、計算はmodel.pyで行います。以前のPython制作室で保存したコードは同じ端末・同じ公開URLで引き継げます。
+
+## 既存のHCJリポジトリを更新する
+
+1. 元のGitHubからダウンロードしたZIPをバックアップとして保管する。
+2. 整理版ZIPを解凍する。解凍した **HCJ-mainフォルダの中身** を既存のHCJリポジトリの **ルート** にアップロードする。HCJ-mainフォルダ自体を入れ子にしない。サブフォルダの階層を維持する。
+3. GitHub Pagesの反映後、今までのURL（https://knsk001.github.io/HCJ/）を開いて再読み込みする。
+4. 第1回の見本・制作室・教材ZIP、第6・7回の見本・Python制作室（実行も）、先生用画面を確認する。公開設定や認証設定は変更しない。
+5. 正常なことを確認してから、以下の古いファイル・フォルダをGitHub上で削除する。通常のアップロードだけでは既存ファイルは削除されない。
+
+### 動作を確認した後に削除する旧ファイル
+
+- ルート直下の `editor-router.js`、`editor.css`、`editor.js`、`script.js`、`style.css`、`更新手順.txt`
+- 旧 `python_editor/` フォルダ全体（新しい共通機能は `system/python/`）
+- `06_ex/python.html`、`06_ex/python.css`
+- `07_ex/python.html`、`07_ex/python.css`
+
+ほかの教材、特に各回の `index.html`・`script.js`・`style.css`、`teacher/` は削除しない。ルートの `editor.html`、`index.html`、`sample.html`、`lessons.json` も残す。更新手順を迷う場合は削除せずに確認する。
+
+## 次回以降の教材追加
+
+原則として新しい教材フォルダを作成し、`lessons.json` に1件追加する。既存と同じ表示方式（宇宙ジャンプ型またはサイコロ型）ならPythonの共通制作室を再利用できる。異なる表示や計算の種類を追加するときは、必要に応じて開発者が共通制作室の対応を拡張する。
+
+アップロードされた元のHCJには第8回の一覧データのみがあり、実際の教材フォルダがなかったため、整理版は第1～7回の公開にそろえた。第8回は教材一式が準備できてから再登録する。
+
+Pythonの初回起動はインターネット接続が必要（Pyodide 0.27.7）。校内ネットワークで起動できない場合も、完成見本と従来のJavaScript制作室を使用できる。Python版の提出ZIP・自動採点は未対応。
 
 ## 第1回：情報モラルと自己紹介（45分）
 - 10分：公開してよい情報と個人情報を考える。
@@ -15,7 +50,5 @@ ZIPを解凍し、HCJフォルダの中身（index.html、style.css、01_profile
 ## 評価の観点
 - HTML：適切な情報を選択して変更できたか。
 - CSS：16進数で色を指定し、読みやすさを工夫したか。
-- JavaScript：メッセージを変更し、動作を確認したか。
+- JavaScript：メッセージを変更し、動作を確認できたか。
 - 情報モラル：公開する情報の選択理由を説明できたか。
-
-次回以降はフォルダを追加し、ルートの index.html に教材リンクを追加する。
