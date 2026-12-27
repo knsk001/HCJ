@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "type": "birthdayPeople",
+      "label": "23人の選択肢追加",
+      "axis": 0,
+      "points": 1
+    },
+    {
+      "type": "colors",
+      "label": "16進数の色変更",
+      "axis": 0,
+      "points": 1
+    },
+    {
+      "type": "birthdayInitial",
+      "label": "初期試行回数を1000に変更",
+      "axis": 0,
+      "points": 1
+    },
+    {
+      "type": "birthdayTheory",
+      "label": "理論上の確率を計算して表示",
+      "axis": 1,
+      "points": 1
+    }
+  ]
+}

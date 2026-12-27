@@ -102,7 +102,50 @@ function compute(namespace,config,trials){
   return {apply,calculate:(namespace,config,m)=>compute(namespace,config,m.trials)};
 }
 
-const adapter=HCJ_KIND==="jump"?jumpAdapter():HCJ_KIND==="dice"?diceAdapter():null;
+
+function birthdayAdapter() {
+  const validPeople=n=>Number.isInteger(n)&&n>=1&&n<=100;
+  const validTrials=n=>Number.isInteger(n)&&n>=1&&n<=10000;
+  const percent=n=>typeof n==="number"&&Number.isFinite(n)&&n>=0&&n<=100;
+  function validateConfig(c){
+    if(c.days!==365)throw Error("この教材のdaysは365にしてください。");
+    if(!validPeople(c.initial_people))throw Error("initial_peopleは1～100の整数にしてください。");
+    if(!validTrials(c.initial_trials))throw Error("initial_trialsは1～10000の整数にしてください。");
+    return {days:c.days,initial_people:c.initial_people,initial_trials:c.initial_trials};
+  }
+  function resultFor(config,people,trials,values){
+    if(!validPeople(people)||!validTrials(trials)||!Array.isArray(values)||values.length!==6)throw Error("人数・試行回数・simulateの戻り値を確認してください。");
+    const [matched,unmatched,rate,sample,duplicates,probability]=values;
+    if(!Number.isInteger(matched)||matched<0||!Number.isInteger(unmatched)||unmatched<0||matched+unmatched!==trials||
+       !percent(rate)||Math.abs(rate-matched/trials*100)>1e-7)throw Error("一致あり・なしの回数と割合を確認してください。");
+    if(!Array.isArray(sample)||sample.length!==people||!sample.every(n=>Number.isInteger(n)&&n>=1&&n<=config.days)||
+       !Array.isArray(duplicates)||duplicates.length>people||!duplicates.every(n=>Number.isInteger(n)&&sample.includes(n)))throw Error("最後のクラスの誕生日番号を確認してください。");
+    if(probability!==null&&!percent(probability))throw Error("theoryはNoneまたは0～100の数値を返してください。");
+    return {people,trials,matched,unmatched,rate,sample,duplicates,probability};
+  }
+  function apply(namespace){
+    const config=validateConfig(JSON.parse(py.runPython(
+      "import json as _hcj_json\n_hcj_json.dumps({'days': days, 'initial_people': initial_people, 'initial_trials': initial_trials}, allow_nan=False)",{globals:namespace}
+    )));
+    // 最初の画面では model.py の最後の呼び出しで計算された値を使う。
+    const values=JSON.parse(py.runPython(
+      "_hcj_json.dumps([matched, unmatched, rate, sample, duplicates, probability], allow_nan=False)",{globals:namespace}
+    ));
+    return {config,result:resultFor(config,config.initial_people,config.initial_trials,values)};
+  }
+  function calculate(namespace,config,m){
+    if(!validPeople(m.people)||!validTrials(m.trials))throw Error("人数は1～100、試行回数は1～10000の整数にしてください。");
+    namespace.set("_hcj_people",m.people);
+    namespace.set("_hcj_n",m.trials);
+    const values=JSON.parse(py.runPython(
+      "import json as _hcj_json\n_hcj_json.dumps(simulate(_hcj_people, _hcj_n), allow_nan=False)",{globals:namespace}
+    ));
+    return resultFor(config,m.people,m.trials,values);
+  }
+  return {apply,calculate};
+}
+
+const adapter=HCJ_KIND==="jump"?jumpAdapter():HCJ_KIND==="dice"?diceAdapter():HCJ_KIND==="birthday"?birthdayAdapter():null;
 if(!adapter)throw Error("未対応のPythonモデルです。");
 let loading;
 async function init() {

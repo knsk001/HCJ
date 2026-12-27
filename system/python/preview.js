@@ -112,4 +112,69 @@ if (HCJ_KIND === "jump") {
   send({type:"preview-ready"});
 })();
 
+} else if (HCJ_KIND === "birthday") {
+(() => {
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const people=$("people"),trials=$("trials"),run=$("run"),reset=$("reset");
+  const required=["summary","rate","matchBar","noMatchBar","matched","unmatched","total","theory","sampleStatus","sample"];
+  const send=m=>parent.postMessage(m,HCJ_OWNER_ORIGIN);
+  if(people?.tagName!=="SELECT"||trials?.tagName!=="SELECT"||run?.tagName!=="BUTTON"||
+     reset?.tagName!=="BUTTON"||!required.every(id=>$(id))){
+    send({type:"preview-error",message:"HTMLの入力欄や集計結果に必要なidが見つかりません。元のコードを確認してください。"});return;
+  }
+  const write=(id,value)=>{$(id).textContent=String(value);};
+  const validPeople=n=>Number.isInteger(n)&&n>=1&&n<=100;
+  const validTrials=n=>Number.isInteger(n)&&n>=1&&n<=10000;
+  let initial=null;
+  function selectValue(select,n,unit){
+    if(!Array.from(select.options).some(o=>o.value===String(n))){
+      const o=document.createElement("option");o.value=String(n);o.textContent=n+unit;select.append(o);
+    }
+    select.value=String(n);
+  }
+  function show(result){
+    write("summary",result?result.people+"人 × "+result.trials+"回":"条件を選んで実行してください。");
+    write("total",result?result.trials:0);
+    write("matched",result?result.matched:0);
+    write("unmatched",result?result.unmatched:0);
+    write("rate",result?result.rate.toFixed(2)+"%":"—");
+    // 棒の長さだけを表示用に調整する。割合はPythonの結果を使う。
+    $("matchBar").style.width=(result?.rate||0)+"%";
+    $("noMatchBar").style.width=(result?100-result.rate:0)+"%";
+    write("theory",!result?"":result.probability===null?"理論上の確率：未計算（発展課題）":"理論上の確率："+result.probability.toFixed(2)+"%");
+    $("sample").replaceChildren();
+    for(const birthday of result?.sample||[]){
+      const card=document.createElement("span");
+      const duplicate=result.duplicates.includes(birthday);
+      if(duplicate)card.className="duplicate";
+      card.textContent=birthday+(duplicate?"★":"");
+      $("sample").append(card);
+    }
+    write("sampleStatus",!result?"まだ実験していません。":result.duplicates.length?"一致あり（★）":"一致なし");
+  }
+  window.addEventListener("message",e=>{
+    if(e.source!==parent||e.origin!==HCJ_OWNER_ORIGIN||e.data?.type!=="preview-state")return;
+    const {config,result,enabled}=e.data;
+    const key=config?config.initial_people+":"+config.initial_trials:null;
+    if(config&&initial!==key){
+      initial=key;
+      selectValue(people,config.initial_people,"人");
+      selectValue(trials,config.initial_trials,"回");
+    }
+    if(result){
+      selectValue(people,result.people,"人");
+      selectValue(trials,result.trials,"回");
+    }
+    people.disabled=trials.disabled=run.disabled=reset.disabled=!enabled;
+    show(result);
+  });
+  run.onclick=()=>{
+    const n=Number(people.value),t=Number(trials.value);
+    if(validPeople(n)&&validTrials(t))send({type:"preview-calculate",people:n,trials:t});
+  };
+  reset.onclick=()=>send({type:"preview-reset"});
+  people.disabled=trials.disabled=run.disabled=reset.disabled=true;
+  send({type:"preview-ready"});
+})();
 }

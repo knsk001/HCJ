@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>誕生日の一致シミュレーター</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>誕生日の一致シミュレーター</h1>
+  <p>クラスに同じ誕生日の人が1組以上いる確率は？</p>
+  <div class="conditions">
+    <label>クラスの人数
+      <select id="people">
+        <option value="20">20人</option>
+        <option value="40" selected>40人</option>
+        <option value="60">60人</option>
+      </select>
+    </label>
+    <label>試行回数
+      <select id="trials">
+        <option value="100">100回</option>
+        <option value="1000">1000回</option>
+        <option value="10000">10000回</option>
+      </select>
+    </label>
+  </div>
+  <div class="controls">
+    <button id="run">実行</button>
+    <button id="reset">リセット</button>
+  </div>
+  <p class="note">1試行＝架空のクラス1つ。実行するたびに新しい実験を行います。</p>
+
+  <section class="result" aria-label="実験結果">
+    <h2>実験結果</h2>
+    <p class="note" id="summary">条件を選んで実行してください。</p>
+    <div class="rate"><span>一致ありの割合</span><strong id="rate">—</strong></div>
+    <div class="track" aria-hidden="true"><div id="matchBar"></div><div id="noMatchBar"></div></div>
+    <div class="counts">
+      <div><span class="key yes"></span> 一致あり<br><strong id="matched">0</strong> 回</div>
+      <div><span class="key no"></span> 一致なし<br><strong id="unmatched">0</strong> 回</div>
+    </div>
+    <p class="note">実際の試行回数：<span id="total">0</span> 回</p>
+    <p id="theory" class="theory"></p>
+  </section>
+
+  <section class="sample-box" aria-label="クラスの例">
+    <h2>最後の1試行のクラス</h2>
+    <p id="sampleStatus">まだ実験していません。</p>
+    <div id="sample" class="sample"></div>
+    <p class="note">★は2人以上で一致した誕生日番号です。1月1日を1として順に番号を付けます。</p>
+  </section>
+  <p class="note">モデルの条件：2月29日を除く365日。すべての日の確率は等しく、一人ずつ独立に決めます。実際の誕生日は使用しません。</p>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

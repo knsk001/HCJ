@@ -1,0 +1,48 @@
+<h2>モデル化とシミュレーション</h2>
+<section>
+<h3>第8回　誕生日の一致シミュレーター</h3>
+<p>教科書p.130～131を参考に、架空のクラスを乱数で作る。1試行で同じ誕生日の人が1組以上いるかを判定し、これを繰り返して確率を推定する。</p>
+<p><a class="button" href="08_ex/">① シミュレーションを始める（完成版）</a></p>
+<p><a class="button" href="editor.html?lesson=08_ex">② 制作を始める（Python・ログイン不要）</a></p>
+<h4>シミュレーションで調べる</h4>
+<ol>
+<li>40人・100回で実行し、予習で立てた予想と比べる。最後の1クラスの誕生日番号も確認する。</li>
+<li>1000回、10000回に変更し、それぞれ繰り返し実行して結果のばらつきを比べる。</li>
+<li>10000回に固定し、20人、40人、60人で結果を比較する。人数と一致する確率の関係を考える。</li>
+</ol>
+<p>仮定：2月29日を除く365日の確率は等しく、各人の誕生日は独立に決まる。実際の個人情報は使わない。1クラス内に複数の一致があっても「一致あり」は1回と数える。</p>
+<h4>基本コード</h4>
+<p>HTMLは画面の構造、CSSは見た目、Pythonは乱数・判定・集計を担当する。HTMLとCSSは完成版と共通。Python制作室ではJavaScriptの読み込み行を除き、Pythonで計算する。</p>
+<div class="controls" aria-label="コードの選択">
+<button type="button" data-file="index.html" data-python-html aria-pressed="false">HTML</button>
+<button type="button" data-file="style.css" aria-pressed="false">CSS</button>
+<button type="button" data-file="model.py" aria-pressed="false">Python</button>
+</div>
+<div id="codePanel" hidden>
+<div class="code-heading"><h4 id="fileName"></h4><span id="lineCount"></span></div>
+<pre tabindex="0"><code id="codeArea"></code></pre>
+<button type="button" id="copyButton" class="button" disabled>コードをコピー</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<h4>基本課題</h4>
+<ol>
+<li>HTML：人数の選択肢に23人を追加する。<code>&lt;option value="23"&gt;23人&lt;/option&gt;</code></li>
+<li>CSS：背景色やグラフの色を16進数で変更する。</li>
+<li>Python：<code>initial_trials</code> を100から1000に変更する。「実行」を押して最初の集計を確認する。</li>
+</ol>
+<p>23人で実験を行い、結果を記録する。<code>create_class()</code> は架空のクラスを作る関数、<code>has_match()</code> は誕生日の一致を判定する関数である。<code>set()</code> によって重複が取り除かれるので、元のリストより個数が少なければ「一致あり」と判定できる。</p>
+<h4>発展課題</h4>
+<p>Pythonの <code>theory()</code> 関数を、次のように変更する。誰の誕生日も一致しない確率を求め、1から引くことで一致する確率を計算できる。</p>
+<pre><code>def theory(people):
+    p = 1
+    for i in range(people):
+        p = p * (days - i) / days
+    return (1 - p) * 100</code></pre>
+<p>1人目は365通り、2人目は先の人と異なる364通り、3人目は363通り。全員が異なる確率を掛け合わせ、1から引く。実験値と理論値を比較しよう。</p>
+<h4>記録</h4>
+<p>Python版の提出ZIPと自動評価は未対応。実験結果・考察は授業プリントに記録し、必要に応じてコードをファイル保存する。</p>
+<details><summary>従来のJavaScript版（予備）</summary>
+<p><a class="button" href="editor.html?lesson=08_ex&amp;mode=js">従来の制作室・提出</a></p>
+<p><a href="08_ex/files.zip" download="files.zip">従来のJS教材ZIP</a></p>
+</details>
+</section>

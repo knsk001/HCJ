@@ -1,0 +1,30 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px; font-family: sans-serif; background-color: #FFF7ED; color: #222222; line-height: 1.5; }
+main { max-width: 650px; margin: auto; }
+h1 { font-size: 23px; color: #C2410C; margin: 0 0 6px; }
+h2 { font-size: 17px; margin: 0 0 6px; }
+p { margin: 8px 0; }
+.conditions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+label { display: block; font-weight: bold; }
+select, button { min-height: 44px; font: inherit; border: 1px solid #C2410C; border-radius: 6px; padding: 6px 10px; }
+select { display: block; width: 100%; margin-top: 4px; background-color: #FFFFFF; }
+.controls { display: flex; gap: 8px; margin-top: 8px; }
+button { background-color: #C2410C; color: #FFFFFF; cursor: pointer; flex: 1; }
+#reset { background-color: #FFFFFF; color: #9A3412; flex: 0 0 auto; }
+.result, .sample-box { background-color: #FFFFFF; border: 1px solid #FED7AA; border-radius: 8px; margin-top: 12px; padding: 12px; }
+.rate { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.rate strong { font-size: 32px; font-variant-numeric: tabular-nums; color: #9A3412; }
+.track { display: flex; height: 24px; background-color: #E2E8F0; border-radius: 4px; overflow: hidden; margin: 6px 0 8px; }
+#matchBar, .yes { background-color: #C2410C; }
+#noMatchBar, .no { background-color: #CBD5E1; }
+.counts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.counts strong { font-size: 20px; font-variant-numeric: tabular-nums; }
+.key { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+.note { font-size: 12px; color: #475569; }
+.theory { font-weight: bold; color: #166534; }
+.theory:empty { display: none; }
+.sample { display: grid; grid-template-columns: repeat(auto-fill,minmax(54px,1fr)); gap: 5px; }
+.sample span { border: 1px solid #E2E8F0; border-radius: 4px; text-align: center; padding: 5px 2px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.sample .duplicate { background-color: #FFEDD5; border-color: #C2410C; color: #9A3412; font-weight: bold; }
+#sampleStatus { font-size: 14px; }
+:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }

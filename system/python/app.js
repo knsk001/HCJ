@@ -4,6 +4,8 @@ const code=$("code"), lines=$("lines"), preview=$("preview");
 const names={html:"index.html",css:"style.css",python:"model.py"};
 const {folder:lesson,python:settings}=window.HCJ_PYTHON_LESSON;
 const isDice=settings.kind==="dice";
+const isBirthday=settings.kind==="birthday";
+const isExperiment=isDice||isBirthday;
 let base=null, data={}, tab="python", workerSource="", previewSource="", font=16, frame=null, ready=false,busy=false;
 let pending=null,timer=0,nextId=0,appliedCode=null,config=null,result=null,dirty=true;
 let previewReady=false,previewError="";
@@ -26,7 +28,7 @@ function showTab(){
   document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tab===tab)));
   lineNumbers();
 }
-function canCalculate(){return ready&&!busy&&!dirty&&!!config&&data.python===appliedCode&&(isDice||!!result);}
+function canCalculate(){return ready&&!busy&&!dirty&&!!config&&data.python===appliedCode&&(isExperiment||!!result);}
 function updatePreview(){
   if(previewReady)preview.contentWindow.postMessage({type:"preview-state",config,result,enabled:canCalculate()},"*");
 }
@@ -100,11 +102,13 @@ window.addEventListener("message",e=>{
   if(m.type==="preview-error"){
     previewError=String(m.message||"HTMLの構造を確認してください。").slice(0,300);status(previewError,"error");
   }
-  if(m.type==="preview-reset"&&isDice&&canCalculate()){
+  if(m.type==="preview-reset"&&isExperiment&&canCalculate()){
     clearResult();output("");status("実験結果をリセットしました。");return;
   }
   if(m.type==="preview-calculate"&&canCalculate()){
-    if(isDice){
+    if(isBirthday){
+      if(validPeople(m.people)&&validBirthdayTrials(m.trials))request("calculate",{people:m.people,trials:m.trials});
+    }else if(isDice){
       if(validTrials(m.trials))request("calculate",{trials:m.trials});
     }else if(config.places.some(p=>p[0]===m.name)&&typeof m.speed==="number"&&Number.isFinite(m.speed)&&m.speed>=1&&m.speed<=5){
       request("calculate",{name:m.name,speed:m.speed});
@@ -184,12 +188,22 @@ function request(type,fields){
   }catch(e){fail("Pythonを起動できません："+e.message);}
 }
 function validTrials(n){return Number.isInteger(n)&&n>=1&&n<=120000;}
+function validPeople(n){return Number.isInteger(n)&&n>=1&&n<=100;}
+function validBirthdayTrials(n){return Number.isInteger(n)&&n>=1&&n<=10000;}
+function percent(n){return typeof n==="number"&&Number.isFinite(n)&&n>=0&&n<=100;}
 function validConfig(c){
+  if(isBirthday)return !!c&&c.days===365&&validPeople(c.initial_people)&&validBirthdayTrials(c.initial_trials);
   if(isDice)return !!c&&Number.isInteger(c.sides)&&c.sides>=2&&c.sides<=30&&validTrials(c.initial_trials);
   return c&&Array.isArray(c.places)&&c.places.length>0&&c.places.length<=30&&c.places.every(p=>Array.isArray(p)&&p.length===2&&typeof p[0]==="string"&&p[0].length<=40&&typeof p[1]==="number"&&Number.isFinite(p[1])&&p[1]>0&&p[1]<=1000)&&
     new Set(c.places.map(p=>p[0])).size===c.places.length&&typeof c.initial_place==="string"&&c.places.some(p=>p[0]===c.initial_place)&&typeof c.initial_speed==="number"&&Number.isFinite(c.initial_speed)&&c.initial_speed>=1&&c.initial_speed<=5;
 }
 function validResult(r,c){
+  if(isBirthday)return !!r&&!!c&&validPeople(r.people)&&validBirthdayTrials(r.trials)&&
+    Number.isInteger(r.matched)&&r.matched>=0&&Number.isInteger(r.unmatched)&&r.unmatched>=0&&r.matched+r.unmatched===r.trials&&
+    percent(r.rate)&&Math.abs(r.rate-r.matched/r.trials*100)<1e-7&&
+    Array.isArray(r.sample)&&r.sample.length===r.people&&r.sample.every(n=>Number.isInteger(n)&&n>=1&&n<=c.days)&&
+    Array.isArray(r.duplicates)&&r.duplicates.length<=r.people&&r.duplicates.every(n=>Number.isInteger(n)&&r.sample.includes(n))&&
+    (r.probability===null||percent(r.probability));
   if(isDice){
     return !!r&&!!c&&r.sides===c.sides&&validTrials(r.trials)&&
       Array.isArray(r.counts)&&r.counts.length===c.sides&&r.counts.every(x=>Number.isInteger(x)&&x>=0&&x<=r.trials)&&r.counts.reduce((a,b)=>a+b,0)===r.trials&&
@@ -215,10 +229,10 @@ window.addEventListener("message",e=>{
     syncControls();return;
   }
   if(job.type==="apply"){
-    if(!validConfig(m.config)||!validResult(m.result,m.config)||(isDice&&m.result.trials!==m.config.initial_trials)){fail("Pythonから不正な計算結果が返されました。");return;}
+    if(!validConfig(m.config)||!validResult(m.result,m.config)||(isExperiment&&m.result.trials!==m.config.initial_trials)||(isBirthday&&m.result.people!==m.config.initial_people)){fail("Pythonから不正な計算結果が返されました。");return;}
     config=m.config;appliedCode=job.code;
     dirty=false;
-  }else if(!validResult(m.result,config)||(isDice?m.result.trials!==job.trials:(m.result.name!==job.name||Math.abs(m.result.speed-job.speed)>1e-9))){
+  }else if(!validResult(m.result,config)||(isBirthday?(m.result.people!==job.people||m.result.trials!==job.trials):isDice?m.result.trials!==job.trials:(m.result.name!==job.name||Math.abs(m.result.speed-job.speed)>1e-9))){
     fail("Pythonから不正な計算結果が返されました。");return;
   }
   result=m.result;
