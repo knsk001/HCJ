@@ -145,7 +145,53 @@ function birthdayAdapter() {
   return {apply,calculate};
 }
 
-const adapter=HCJ_KIND==="jump"?jumpAdapter():HCJ_KIND==="dice"?diceAdapter():HCJ_KIND==="birthday"?birthdayAdapter():null;
+function statsAdapter() {
+  const minute=n=>Number.isInteger(n)&&n>=0&&n<=300;
+  const number=n=>typeof n==="number"&&Number.isFinite(n)&&n>=0&&n<=300;
+  function validateConfig(c){
+    if(!Array.isArray(c.datasets)||c.datasets.length<1||c.datasets.length>12)throw Error("datasetsには1～12種類のデータを記述してください。");
+    const names=new Set();
+    for(const d of c.datasets){
+      if(!Array.isArray(d)||d.length!==2||typeof d[0]!=="string"||!d[0].trim()||d[0].length>60||names.has(d[0])||
+         !Array.isArray(d[1])||d[1].length<1||d[1].length>50||!d[1].every(minute))throw Error("データ名と通学時間を確認してください。1～50人分、0～300分の整数を入力します。");
+      names.add(d[0]);
+    }
+    if(!names.has(c.initial_data))throw Error("initial_dataには登録済みのデータ名を指定してください。");
+    return {datasets:c.datasets,initial_data:c.initial_data};
+  }
+  function resultFor(c,name,values){
+    const selected=c.datasets.find(d=>d[0]===name);
+    if(!selected||!Array.isArray(values)||values.length!==5)throw Error("analyzeの戻り値を確認してください。");
+    const raw=selected[1],n=raw.length;
+    const [average,median,modes,ordered,frequencies]=values;
+    if(!number(average)||!number(median)||!Array.isArray(ordered)||ordered.length!==n||!ordered.every(minute)||
+       !Array.isArray(modes)||modes.length>n||!modes.every(v=>minute(v)&&ordered.includes(v))||
+       !Array.isArray(frequencies)||frequencies.length<1||frequencies.length>n||
+       !frequencies.every(f=>Array.isArray(f)&&f.length===2&&minute(f[0])&&ordered.includes(f[0])&&Number.isInteger(f[1])&&f[1]>=1&&f[1]<=n)||
+       frequencies.reduce((a,f)=>a+f[1],0)!==n)throw Error("代表値・並べ替え・度数の戻り値を確認してください。");
+    return {name,average,median,modes,ordered,frequencies,raw};
+  }
+  function apply(namespace){
+    const config=validateConfig(JSON.parse(py.runPython(
+      "import json as _hcj_json\n_hcj_json.dumps({'datasets': list(datasets.items()), 'initial_data': initial_data}, allow_nan=False)",{globals:namespace}
+    )));
+    const values=JSON.parse(py.runPython(
+      "_hcj_json.dumps([average, median, modes, ordered, frequencies], allow_nan=False)",{globals:namespace}
+    ));
+    return {config,result:resultFor(config,config.initial_data,values)};
+  }
+  function calculate(namespace,config,m){
+    if(!config.datasets.some(d=>d[0]===m.name))throw Error("登録済みのデータを選んでください。");
+    namespace.set("_hcj_name",m.name);
+    const values=JSON.parse(py.runPython(
+      "import json as _hcj_json\n_hcj_json.dumps(analyze(datasets[_hcj_name]), allow_nan=False)",{globals:namespace}
+    ));
+    return resultFor(config,m.name,values);
+  }
+  return {apply,calculate};
+}
+
+const adapter=HCJ_KIND==="jump"?jumpAdapter():HCJ_KIND==="dice"?diceAdapter():HCJ_KIND==="birthday"?birthdayAdapter():HCJ_KIND==="stats"?statsAdapter():null;
 if(!adapter)throw Error("未対応のPythonモデルです。");
 let loading;
 async function init() {

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>代表値とデータの見方</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>代表値とデータの見方</h1>
+  <p>架空のクラスの通学時間を比較しよう。（単位：分）</p>
+  <label for="dataset">データを選ぶ</label>
+  <div class="controls">
+    <select id="dataset"><option>データを読み込み中</option></select>
+    <button id="analyze">分析</button>
+  </div>
+  <section class="results" aria-label="代表値">
+    <h2>代表値</h2>
+    <div class="stats">
+      <div class="stat"><span>平均値</span><strong id="average">—</strong></div>
+      <div class="stat"><span>中央値</span><strong id="median">—</strong></div>
+      <div class="stat"><span>最頻値</span><strong id="modes">—</strong></div>
+    </div>
+    <p class="note">データ数：<strong id="count">0</strong> 人</p>
+  </section>
+  <section class="data-section">
+    <h2>元のデータ（分）</h2>
+    <div id="raw" class="values"></div>
+    <h2>小さい順に並べ替えたデータ</h2>
+    <div id="ordered" class="values"></div>
+    <p class="note">色の付いた中央の値から中央値を求めます。</p>
+  </section>
+  <section class="chart-section">
+    <h2>通学時間ごとの人数（度数）</h2>
+    <div class="chart-axis"><span>通学時間</span><span>0 ～ <strong id="scale">—</strong> 人</span><span>人数</span></div>
+    <div id="frequencies" class="frequency-chart"></div>
+    <p class="note">最も多く現れる時間が最頻値です（全て1回ずつなら「なし」と表示）。</p>
+  </section>
+  <p class="note">実際の生徒のデータではなく、比較のための架空のデータです。</p>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

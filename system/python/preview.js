@@ -177,4 +177,62 @@ if (HCJ_KIND === "jump") {
   people.disabled=trials.disabled=run.disabled=reset.disabled=true;
   send({type:"preview-ready"});
 })();
+} else if (HCJ_KIND === "stats") {
+(() => {
+  "use strict";
+  const $=id=>document.getElementById(id);
+  const dataset=$("dataset"),analyze=$("analyze");
+  const required=["average","median","modes","count","raw","ordered","scale","frequencies"];
+  const send=m=>parent.postMessage(m,HCJ_OWNER_ORIGIN);
+  if(dataset?.tagName!=="SELECT"||analyze?.tagName!=="BUTTON"||!required.every(id=>$(id))){
+    send({type:"preview-error",message:"HTMLの入力欄や集計結果に必要なidが見つかりません。元のコードを確認してください。"});return;
+  }
+  let key=null;
+  const write=(id,v)=>{$(id).textContent=String(v);};
+  function showValues(id,values,markMiddle=false){
+    $(id).replaceChildren();
+    const n=values.length;
+    values.forEach((v,i)=>{
+      const span=document.createElement("span");span.textContent=String(v);
+      if(markMiddle&&(i===Math.floor((n-1)/2)||i===Math.floor(n/2)))span.className="middle";
+      $(id).append(span);
+    });
+  }
+  function show(r){
+    write("average",r?r.average.toFixed(1)+"分":"—");
+    write("median",r?r.median.toFixed(1)+"分":"—");
+    write("modes",!r?"—":r.modes.length?r.modes.join("・")+"分":"なし");
+    write("count",r?r.raw.length:0);write("scale",r?r.raw.length:"—");
+    showValues("raw",r?.raw||[]);showValues("ordered",r?.ordered||[],true);
+    $("frequencies").replaceChildren();
+    for(const [value,count] of r?.frequencies||[]){
+      const row=document.createElement("div");row.className="frequency-row";
+      const label=document.createElement("span"),track=document.createElement("div"),bar=document.createElement("div"),num=document.createElement("span");
+      label.textContent=value+"分";track.className="track";bar.className="bar";
+      // 棒の長さだけを調整する。度数と代表値はPythonの計算結果をそのまま使う。
+      bar.style.width=count/r.raw.length*100+"%";track.append(bar);
+      num.textContent=count+"人";num.className="num";
+      row.append(label,track,num);$("frequencies").append(row);
+    }
+  }
+  window.addEventListener("message",e=>{
+    if(e.source!==parent||e.origin!==HCJ_OWNER_ORIGIN||e.data?.type!=="preview-state")return;
+    const {config,result,enabled}=e.data;
+    const updated=config?JSON.stringify([config.initial_data,config.datasets.map(d=>d[0])]):null;
+    if(config&&updated!==key){
+      key=updated;dataset.replaceChildren();
+      for(const [name] of config.datasets){
+        const option=document.createElement("option");option.value=name;option.textContent=name;dataset.append(option);
+      }
+      dataset.value=config.initial_data;
+    }
+    if(result&&enabled)dataset.value=result.name;
+    dataset.disabled=analyze.disabled=!enabled;
+    show(result);
+  });
+  const calculate=()=>{if(!dataset.disabled)send({type:"preview-calculate",name:dataset.value});};
+  analyze.onclick=dataset.onchange=calculate;
+  dataset.disabled=analyze.disabled=true;
+  send({type:"preview-ready"});
+})();
 }
