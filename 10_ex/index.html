@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>データのばらつき</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>データのばらつき</h1>
+  <p>平均値が同じ2つのデータを比べ、ばらつきの違いを調べよう。</p>
+  <label for="dataset">データ・条件を選ぶ</label>
+  <div class="controls">
+    <select id="dataset"><option>データを読み込み中</option></select>
+    <button id="analyze">分析</button>
+  </div>
+  <section>
+    <h2>分析結果</h2>
+    <p id="analysisStatus" role="status">実行すると結果が表示されます。</p>
+    <div id="metrics" class="metrics"></div>
+  </section>
+  <section>
+    <h2>日ごとの家庭学習時間</h2>
+    <p id="chartScale" class="note">—</p>
+    <div id="chartPlot" class="chart-plot"></div>
+    <p class="note">縦軸は0〜50分で固定しています。分散は平均との差の2乗の平均、標準偏差はその平方根です。</p>
+  </section>
+  <section>
+    <h2>元のデータと平均値からの差</h2>
+    <div class="table-wrap">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

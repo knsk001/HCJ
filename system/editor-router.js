@@ -26,7 +26,7 @@
       await loadScript("system/editor.js?v=1");
       document.body.hidden=false;return;
     }
-    if(!["jump","dice","birthday","stats"].includes(entry.python?.kind)||!Number.isInteger(entry.python.storageVersion)){
+    if(!["jump","dice","birthday","stats","data"].includes(entry.python?.kind)||!Number.isInteger(entry.python.storageVersion)){
       throw new Error("このPython教材の設定を確認してください。");
     }
     const r=await fetch("system/python/view.html",{cache:"no-cache"});
@@ -51,7 +51,7 @@
       const li=document.createElement("li");li.textContent=hint;$("pythonHints").append(li);
     }
     window.HCJ_PYTHON_LESSON=entry;
-    await loadScript("system/python/app.js?v=3");
+    await loadScript("system/python/app.js?v=4");
     document.body.hidden=false;
   }catch(e){
     const message=document.createElement("p");

@@ -6,6 +6,7 @@ const {folder:lesson,python:settings}=window.HCJ_PYTHON_LESSON;
 const isDice=settings.kind==="dice";
 const isBirthday=settings.kind==="birthday";
 const isStats=settings.kind==="stats";
+const isData=settings.kind==="data";
 const isExperiment=isDice||isBirthday;
 let base=null, data={}, tab="python", workerSource="", previewSource="", font=16, frame=null, ready=false,busy=false;
 let pending=null,timer=0,nextId=0,appliedCode=null,config=null,result=null,dirty=true;
@@ -107,7 +108,9 @@ window.addEventListener("message",e=>{
     clearResult();output("");status("実験結果をリセットしました。");return;
   }
   if(m.type==="preview-calculate"&&canCalculate()){
-    if(isStats){
+    if(isData){
+      if(config.names.includes(m.name))request("calculate",{name:m.name});
+    }else if(isStats){
       if(config.datasets.some(d=>d[0]===m.name))request("calculate",{name:m.name});
     }else if(isBirthday){
       if(validPeople(m.people)&&validBirthdayTrials(m.trials))request("calculate",{people:m.people,trials:m.trials});
@@ -197,6 +200,8 @@ function percent(n){return typeof n==="number"&&Number.isFinite(n)&&n>=0&&n<=100
 function minute(n){return Number.isInteger(n)&&n>=0&&n<=300;}
 function statNumber(n){return typeof n==="number"&&Number.isFinite(n)&&n>=0&&n<=300;}
 function validConfig(c){
+  if(isData)return !!c&&Array.isArray(c.names)&&c.names.length>=1&&c.names.length<=12&&
+    c.names.every(n=>typeof n==="string"&&!!n.trim()&&n.length<=60)&&new Set(c.names).size===c.names.length&&c.names.includes(c.initial_data);
   if(isStats)return !!c&&Array.isArray(c.datasets)&&c.datasets.length>=1&&c.datasets.length<=12&&
     c.datasets.every(d=>Array.isArray(d)&&d.length===2&&typeof d[0]==="string"&&!!d[0].trim()&&d[0].length<=60&&
       Array.isArray(d[1])&&d[1].length>=1&&d[1].length<=50&&d[1].every(minute))&&
@@ -207,6 +212,19 @@ function validConfig(c){
     new Set(c.places.map(p=>p[0])).size===c.places.length&&typeof c.initial_place==="string"&&c.places.some(p=>p[0]===c.initial_place)&&typeof c.initial_speed==="number"&&Number.isFinite(c.initial_speed)&&c.initial_speed>=1&&c.initial_speed<=5;
 }
 function validResult(r,c){
+  if(isData){
+    const text=(v,max=100)=>typeof v==="string"&&v.length<=max;
+    const num=n=>typeof n==="number"&&Number.isFinite(n)&&Math.abs(n)<=1000000000;
+    const cell=v=>text(v,160)||num(v);
+    const g=r?.chart;
+    return !!r&&!!c&&c.names.includes(r.name)&&Array.isArray(r.metrics)&&r.metrics.length>=1&&r.metrics.length<=8&&
+      r.metrics.every(a=>Array.isArray(a)&&a.length===2&&text(a[0],60)&&cell(a[1]))&&
+      Array.isArray(r.headers)&&r.headers.length>=1&&r.headers.length<=8&&r.headers.every(v=>text(v,60))&&
+      Array.isArray(r.rows)&&r.rows.length<=100&&r.rows.every(a=>Array.isArray(a)&&a.length===r.headers.length&&a.every(cell))&&
+      !!g&&["bar","histogram"].includes(g.kind)&&Array.isArray(g.labels)&&g.labels.length>=1&&g.labels.length<=50&&g.labels.every(v=>text(v,60))&&
+      Array.isArray(g.values)&&g.values.length===g.labels.length&&num(g.y_min)&&num(g.y_max)&&g.y_min<g.y_max&&
+      g.values.every(v=>num(v)&&v>=g.y_min&&v<=g.y_max)&&text(g.unit,20);
+  }
   if(isStats){
     const selected=r&&c&&c.datasets.find(d=>d[0]===r.name);
     if(!selected)return false;
@@ -249,10 +267,10 @@ window.addEventListener("message",e=>{
     syncControls();return;
   }
   if(job.type==="apply"){
-    if(!validConfig(m.config)||!validResult(m.result,m.config)||(isExperiment&&m.result.trials!==m.config.initial_trials)||(isBirthday&&m.result.people!==m.config.initial_people)||(isStats&&m.result.name!==m.config.initial_data)){fail("Pythonから不正な計算結果が返されました。");return;}
+    if(!validConfig(m.config)||!validResult(m.result,m.config)||(isExperiment&&m.result.trials!==m.config.initial_trials)||(isBirthday&&m.result.people!==m.config.initial_people)||((isStats||isData)&&m.result.name!==m.config.initial_data)){fail("Pythonから不正な計算結果が返されました。");return;}
     config=m.config;appliedCode=job.code;
     dirty=false;
-  }else if(!validResult(m.result,config)||(isBirthday?(m.result.people!==job.people||m.result.trials!==job.trials):isDice?m.result.trials!==job.trials:isStats?m.result.name!==job.name:(m.result.name!==job.name||Math.abs(m.result.speed-job.speed)>1e-9))){
+  }else if(!validResult(m.result,config)||(isBirthday?(m.result.people!==job.people||m.result.trials!==job.trials):isDice?m.result.trials!==job.trials:(isStats||isData)?m.result.name!==job.name:(m.result.name!==job.name||Math.abs(m.result.speed-job.speed)>1e-9))){
     fail("Pythonから不正な計算結果が返されました。");return;
   }
   result=m.result;

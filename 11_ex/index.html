@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>度数分布とヒストグラム</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>度数分布とヒストグラム</h1>
+  <p>架空の20人の家庭学習時間（分）を、階級ごとに集計しよう。</p>
+  <label for="dataset">データ・条件を選ぶ</label>
+  <div class="controls">
+    <select id="dataset"><option>データを読み込み中</option></select>
+    <button id="analyze">分析</button>
+  </div>
+  <section>
+    <h2>分析結果</h2>
+    <p id="analysisStatus" role="status">実行すると結果が表示されます。</p>
+    <div id="metrics" class="metrics"></div>
+  </section>
+  <section>
+    <h2>学習時間のヒストグラム</h2>
+    <p id="chartScale" class="note">—</p>
+    <div id="chartPlot" class="chart-plot"></div>
+    <p class="note">階級は「以上・未満」で区切ります。棒は等しい幅の階級を表します。階級幅を変えても人数の合計は変わりません。</p>
+  </section>
+  <section>
+    <h2>度数分布表</h2>
+    <div class="table-wrap">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

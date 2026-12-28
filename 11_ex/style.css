@@ -1,0 +1,28 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 14px; font-family: sans-serif; background-color: #FFF7ED; color: #222222; line-height: 1.5; }
+main { max-width: 680px; margin: auto; }
+h1 { margin: 0 0 6px; font-size: 23px; color: #9A3412; }
+h2 { margin: 0 0 8px; font-size: 17px; }
+p { margin: 8px 0; }
+label { display: block; margin-top: 12px; font-weight: bold; }
+.controls { display: flex; gap: 8px; margin-top: 4px; }
+select, button { min-height: 44px; border-radius: 6px; font: inherit; border: 1px solid #C2410C; padding: 8px; }
+select { flex: 1; min-width: 0; background-color: #FFFFFF; color: #222; }
+button { background-color: #C2410C; color: #FFFFFF; font-weight: bold; cursor: pointer; }
+button:disabled, select:disabled { opacity: .55; cursor: default; }
+section { background-color: #FFFFFF; border: 1px solid #FED7AA; border-radius: 8px; padding: 12px; margin-top: 12px; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); gap: 6px; }
+.metric { background-color: #F1F5F9; padding: 8px 5px; text-align: center; border-radius: 6px; }
+.metric span { display: block; font-size: 13px; font-weight: bold; }
+.metric strong { display: block; color: #9A3412; font-size: 19px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* 16進数でグラフの色を指定する */
+.chart-plot { --chart-color: #527A9E; overflow-x: auto; min-height: 244px; }
+.chart-plot canvas { display: block; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px; border-bottom: 1px solid #E2E8F0; white-space: nowrap; }
+th { background-color: #F1F5F9; color: #334155; }
+th:first-child, td:first-child { text-align: left; }
+.note { font-size: 13px; color: #475569; }
+:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+@media (max-width: 380px) { body { padding: 8px; } section { padding: 9px; } .metric strong { font-size: 17px; } }

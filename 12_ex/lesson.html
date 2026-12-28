@@ -1,0 +1,48 @@
+<h2>データの活用</h2>
+<section>
+<h3>第12回　グラフの表現と読み取り</h3>
+<p>同じ数値でも、縦軸の目盛りを変えると印象が変わる。架空のアンケート結果を比較し、グラフを正しく読み取る。</p>
+<p><a class="button" href="12_ex/">① 完成見本を開く</a></p>
+<p><a class="button" href="editor.html?lesson=12_ex">② 制作を始める（Python・ログイン不要）</a></p>
+<h4>教科書の知識</h4>
+<ul>
+<li>棒グラフは量の大小を棒の長さで比較するため、縦軸の開始値に注意する。</li>
+<li>割合の差はパーセントポイントで表せる。98%と92%の差は6ポイント。</li>
+<li>グラフの目盛り・単位・元の数値・出典を確認して判断する。</li>
+</ul>
+<h4>完成見本で調べる</h4>
+<ol>
+<li>A（縦軸0から）を選び、3グループの数値と最も大きい値・小さい値の差を記録する。</li>
+<li>B（縦軸80から）に変える。元の数値は同じなのに、グラフから受ける印象がどう変わるか比べる。</li>
+<li>データを他者に伝えるとき、どの表示が適切か理由を考える。</li>
+</ol>
+<h4>基本コード</h4>
+<p>HTMLは画面の構造、CSSは見た目、Pythonは計算・集計を担当する。</p>
+<div class="controls" aria-label="コードの選択">
+<button type="button" data-file="index.html" data-python-html aria-pressed="false">HTML</button>
+<button type="button" data-file="style.css" aria-pressed="false">CSS</button>
+<button type="button" data-file="model.py" aria-pressed="false">Python</button>
+</div>
+<div id="codePanel" hidden>
+<div class="code-heading"><h4 id="fileName"></h4><span id="lineCount"></span></div>
+<pre tabindex="0"><code id="codeArea"></code></pre>
+<button type="button" id="copyButton" class="button" disabled>コードをコピー</button>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<h4>基本課題</h4>
+<ol>
+<li>HTML：説明文に、今日調べることを自分の言葉で加える（idは変更しない）。</li>
+<li>CSS：<code>--chart-color</code> の色を16進数で変更する。例えば <code>#47845C</code>。</li>
+<li>Python：datasetsのBの縦軸開始値を80から90に変更して実行し、Bを選ぶ。実際の差と見た目の違いを比較する。</li>
+</ol>
+<p class="notice">縦軸開始値は0以上100未満とし、全ての割合以下にする。割合は0〜100%とする。</p>
+<h4>発展課題</h4>
+<p>valuesの92を90に変更する。実際の差と印象を確認する。必要に応じて縦軸の開始値を0に戻し、公平に伝わるグラフをデザインする。</p>
+<h4>振り返り</h4>
+<p>元の数値の差と表示上の印象を区別し、目盛りを意識して適切なグラフ表現を選べる。</p>
+<p>結果と考察を授業プリントに記録し、必要に応じてコードをファイル保存する。Python版の提出ZIP・自動評価は未対応。</p>
+<details><summary>従来のJavaScript版（予備）</summary>
+<p><a class="button" href="editor.html?lesson=12_ex&amp;mode=js">従来の制作室・提出</a></p>
+<p><a href="12_ex/files.zip" download="files.zip">従来のJS教材ZIP</a></p>
+</details>
+</section>

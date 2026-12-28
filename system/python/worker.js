@@ -191,7 +191,49 @@ function statsAdapter() {
   return {apply,calculate};
 }
 
-const adapter=HCJ_KIND==="jump"?jumpAdapter():HCJ_KIND==="dice"?diceAdapter():HCJ_KIND==="birthday"?birthdayAdapter():HCJ_KIND==="stats"?statsAdapter():null;
+// 表示形式を共通化したデータ分析教材。すべての分析は生徒のPythonで実行する。
+function dataAdapter() {
+  const text = (v,max=100)=>typeof v==="string"&&v.length<=max;
+  const num = n=>typeof n==="number"&&Number.isFinite(n)&&Math.abs(n)<=1000000000;
+  const cell = v=>text(v,160)||num(v);
+  function validateConfig(c){
+    if(!Array.isArray(c.names)||c.names.length<1||c.names.length>12||
+      !c.names.every(n=>text(n,60)&&n.trim())||new Set(c.names).size!==c.names.length||
+      !c.names.includes(c.initial_data))throw Error("datasetsのデータ名とinitial_dataを確認してください（1～12種類）。");
+    return {names:c.names,initial_data:c.initial_data};
+  }
+  function resultFor(c,name,r){
+    if(!c.names.includes(name)||!r||typeof r!=="object"||
+       !Array.isArray(r.metrics)||r.metrics.length<1||r.metrics.length>8||
+       !r.metrics.every(a=>Array.isArray(a)&&a.length===2&&text(a[0],60)&&cell(a[1]))||
+       !Array.isArray(r.headers)||r.headers.length<1||r.headers.length>8||!r.headers.every(v=>text(v,60))||
+       !Array.isArray(r.rows)||r.rows.length>100||!r.rows.every(a=>Array.isArray(a)&&a.length===r.headers.length&&a.every(cell)))throw Error("集計結果のmetrics、headers、rowsを確認してください。");
+    const g=r.chart;
+    if(!g||!["bar","histogram"].includes(g.kind)||!Array.isArray(g.labels)||g.labels.length<1||g.labels.length>50||
+       !g.labels.every(v=>text(v,60))||!Array.isArray(g.values)||g.values.length!==g.labels.length||
+       !num(g.y_min)||!num(g.y_max)||g.y_max<=g.y_min||
+       !g.values.every(v=>num(v)&&v>=g.y_min&&v<=g.y_max)||!text(g.unit,20))throw Error("グラフの値、縦軸の最小値・最大値を確認してください。");
+    return {name,metrics:r.metrics,headers:r.headers,rows:r.rows,chart:{kind:g.kind,labels:g.labels,values:g.values,y_min:g.y_min,y_max:g.y_max,unit:g.unit}};
+  }
+  function apply(namespace){
+    const config=validateConfig(JSON.parse(py.runPython(
+      "import json as _hcj_json\n_hcj_json.dumps({'names': list(datasets.keys()), 'initial_data': initial_data}, allow_nan=False)",{globals:namespace}
+    )));
+    const values=JSON.parse(py.runPython("_hcj_json.dumps(result, allow_nan=False)",{globals:namespace}));
+    return {config,result:resultFor(config,config.initial_data,values)};
+  }
+  function calculate(namespace,config,m){
+    if(!config.names.includes(m.name))throw Error("登録済みのデータを選んでください。");
+    namespace.set("_hcj_name",m.name);
+    const values=JSON.parse(py.runPython(
+      "import json as _hcj_json\n_hcj_json.dumps(analyze(datasets[_hcj_name]), allow_nan=False)",{globals:namespace}
+    ));
+    return resultFor(config,m.name,values);
+  }
+  return {apply,calculate};
+}
+
+const adapter=HCJ_KIND==="jump"?jumpAdapter():HCJ_KIND==="dice"?diceAdapter():HCJ_KIND==="birthday"?birthdayAdapter():HCJ_KIND==="stats"?statsAdapter():HCJ_KIND==="data"?dataAdapter():null;
 if(!adapter)throw Error("未対応のPythonモデルです。");
 let loading;
 async function init() {
